@@ -23,7 +23,7 @@ export function issueCardHtml(issue, latestNumber) {
   return `<a class="issue" data-season="${esc(issue.season)}" data-year="${esc(issue.year)}" href="${esc(issue.url)}" target="_blank" rel="noopener noreferrer">
     ${coverHtml(issue, { latest: issue.number === latestNumber })}
     <span class="issue-info"><strong>${esc(issue.label)}</strong><span>${esc(issue.date)}</span></span>
-    <span class="sr-only">${esc(issue.title)} (PDF, 새 창)</span>
+    <span class="sr-only"><span class="issue-title">${esc(issue.title)}</span> (PDF, 새 창)</span>
   </a>`;
 }
 

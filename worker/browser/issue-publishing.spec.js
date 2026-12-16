@@ -96,12 +96,13 @@ for (const failure of ['none', 'api', 'json']) test('public archive preserves al
   await page.route('**/assets/js/public/archive.js', route => route.fulfill({ contentType: 'text/javascript', body: source('assets/js/public/archive.js') }));
   // Public Pages keeps its own URLs; do not borrow unversioned Vercel build files.
   for(const file of ['ui.js','issue-publication.js'])await page.route('**/assets/js/shared/'+file,route=>route.fulfill({contentType:'text/javascript',body:source('assets/js/shared/'+file)}));
+  await page.route('**/assets/js/public/archive-view.js', route => route.fulfill({ contentType: 'text/javascript', body: source('assets/js/public/archive-view.js') }));
   await page.route('**/data/issues.json', route => route.fulfill({ status: failure === 'json' ? 503 : 200, json: legacy }));
   const issue = { ...legacy[0], number: 35, label: 'No.35', year: 2025, title: 'New issue <script>unsafe()</script>', url: drive };
   await page.route('**/api/public/issues', route => route.fulfill({ status: failure === 'api' ? 503 : 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: [issue, ...legacy] }));
   await page.goto('/archive-test');
-  await expect(page.locator('#archive-list .issue-row')).toHaveCount(failure === 'none' ? 19 : 18);
-  const rows = await page.locator('#archive-list .issue-row').evaluateAll(nodes => nodes.map(x => ({ label: x.querySelector('.ino').textContent, title: x.querySelector('.ititle').textContent, url: x.getAttribute('href') })));
+  await expect(page.locator('#archive-list .issue')).toHaveCount(failure === 'none' ? 19 : 18);
+  const rows = await page.locator('#archive-list .issue').evaluateAll(nodes => nodes.map(x => ({ label: x.querySelector('.issue-info strong').textContent, title: x.querySelector('.issue-title').textContent, url: x.getAttribute('href') })));
   expect(rows.slice(failure === 'none' ? 1 : 0)).toEqual(legacy.map(({ label, title, url }) => ({ label, title, url })));
   await expect(page.locator('.archive-count')).toHaveText(failure === 'none' ? 'No.16 — No.35' : 'No.16 — No.34');
   await expect(page.locator('#archive-list script')).toHaveCount(0);
