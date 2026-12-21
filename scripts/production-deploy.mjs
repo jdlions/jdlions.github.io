@@ -118,7 +118,8 @@ export async function productionSmoke(commit,request=fetch) {
   }
   for(const path of ['/login/','/admin/','/student/']){
     const html=await (await get(frontendOrigin+path,200,privateCache)).text();
-    if(!/noindex/.test(html)||!html.includes('assets/build-'))throw new Error('html_smoke_failed');
+    // The login page is intentionally indexable; workspaces must stay noindex.
+    if((path==='/login/'?!/content="index, follow"/.test(html):!/noindex/.test(html))||!html.includes('assets/build-'))throw new Error('html_smoke_failed');
   }
   const build=await (await get(frontendOrigin+'/deployment.json',200,privateCache)).json();
   if(build.commit!==commit||!/^assets\/build-[a-f0-9]{16}\/$/.test(build.assets))throw new Error('frontend_build_mismatch');
