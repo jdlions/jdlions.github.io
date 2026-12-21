@@ -16,6 +16,7 @@
     { "source": "/admin", "destination": "/admin/", "permanent": false },
     { "source": "/signup", "destination": "/signup/", "permanent": false },
     { "source": "/student", "destination": "/student/", "permanent": false },
+    { "source": "/guide", "destination": "/guide/", "permanent": false },
     { "source": "/editorial", "destination": "/login/", "permanent": false },
     { "source": "/editorial/:page(login|admin|student|signup)/", "destination": "/:page/", "permanent": false }
   ],
