@@ -5,6 +5,7 @@ import {readableEditorHtml,editorHtml,editorText,characterCount,bindPlainTextPas
 import {openDialog,closeDialog} from '../shared/dialog.js';
 import {bindPhotoPreviews} from '../shared/photo-preview.js';
 import {createPhotoUpload} from './photo-upload.js';
+import {initCommandPalette} from '../shared/command-palette.js';
 import {createNotices,setNoticeBadge} from '../shared/notices.js';
 import {createArticleList} from '../shared/article-list.js';
 import { createViewLoader } from '../shared/view-loader.js';
@@ -114,4 +115,14 @@ async function saveDraft(manual){
 async function submit(){if(!await saveDraft(false))return;if(!confirm('제출하면 선생님이 수정 요청하기 전까지 편집할 수 없습니다. 제출할까요?'))return;try{selected={...selected,...await editorialService.submitNativeArticle(selected.id)};renderComposer();toast('선생님께 제출했습니다.');}catch(error){toast(error.message,'error');}}
 async function importFile(event){const file=event.target.files[0];if(!file)return;try{selected={...selected,...await editorialService.importNativeArticle(selected.id,file)};selected=await editorialService.getArticleDetail(selected.id);renderComposer();toast(`${file.name}에서 원고를 가져왔습니다.`);}catch(error){toast(error.message,'error');}}
 const navigation=createNavigation(async route=>{const view=['dashboard','articles','photos','notices'].includes(route.view)?route.view:'dashboard';if(view==='notices'){renderView('notices');return notices.render(main,route);}renderView(view,route.article);if(route.article){try{selected=await editorialService.getArticleDetail(route.article);activeTab='mine';renderComposer();document.querySelector('[data-back]')?.focus();}catch(error){main.innerHTML=`<div class="notice notice--error">${escapeHtml(error.message)} <button data-retry-detail>다시 시도</button></div>`;main.querySelector('[data-retry-detail]').onclick=()=>navigation.navigate(route);}}},async()=>{clearTimeout(saveTimer);if(main.querySelector('[data-editor]')&&editable(selected)&&activeTab==='mine'){if(!await saveDraft(false))return false;}return true;});
+
+initCommandPalette({commands:[
+ {group:'이동',label:'홈',icon:'⌂',keywords:'할일 과제',run:()=>navigation.navigate({view:'dashboard'})},
+ {group:'이동',label:'내 기사',icon:'✎',keywords:'기사 목록',run:()=>navigation.navigate({view:'articles'})},
+ {group:'이동',label:'내 사진',icon:'▣',keywords:'사진 태그',run:()=>navigation.navigate({view:'photos'})},
+ {group:'이동',label:'공지',icon:'✉',keywords:'알림',run:()=>navigation.navigate({view:'notices'})},
+ {group:'바로 하기',label:'사진 올리기',icon:'＋',keywords:'업로드',run:()=>{openDialog(document.querySelector('[data-upload-modal]'),document.querySelector('[data-open-palette]'));photoUpload?.open();}},
+ {group:'바로 하기',label:'새 자유 기사 쓰기',icon:'＋',keywords:'작성',run:()=>openComposer()},
+ {group:'바로 하기',label:'공개 홈페이지 열기',icon:'↗',keywords:'jdlions',run:()=>window.open('https://jdlions.github.io/','_blank','noopener')},
+]});
 async function boot(){main.innerHTML=emptyState('기사 작업공간 불러오는 중','내 원고와 편집 상태를 준비하고 있습니다.');try{await navigation.start();bindUploadButtons();setNoticeBadge(session?.unreadNotices);document.querySelectorAll('[data-student-view]').forEach(b=>b.onclick=()=>showView(b.dataset.studentView));document.querySelectorAll('[data-close-modal]').forEach(b=>b.onclick=()=>{pickerList?.cancel();closeDialog(b.closest('dialog'));});}catch(error){main.innerHTML=`<div class="notice notice--error">${escapeHtml(error.message)} <button data-retry-startup>다시 시도</button></div>`;document.querySelector('[data-retry-startup]').onclick=boot;}}boot();

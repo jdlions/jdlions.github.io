@@ -442,3 +442,47 @@ button.board-card:hover{border-color:rgba(201,168,76,.5);transform:translateY(-1
 .review-workspace .composer-top [data-back]{white-space:nowrap}
 .review-panes>section,.review-panes>aside{background:var(--panel)!important;border-color:var(--line)!important}
 .review-panes .native-editor{background:transparent}
+.photo-tabs{margin:-8px 0 18px}
+.publish-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.publish-flow[hidden]{display:none}
+.publish-flow a{display:grid;gap:3px;height:100%;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:inherit;text-decoration:none}
+.publish-flow a:hover{border-color:rgba(255,255,255,.2)}
+.publish-flow b{font-weight:750}
+.publish-flow small{color:var(--muted);font-size:.8rem}
+.publish-flow li.is-current a{border-color:rgba(201,168,76,.6);background:rgba(201,168,76,.08)}
+.publish-flow li.is-current b{color:var(--gold-bright)}
+@media(max-width:900px){.publish-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* New year wizard */
+.ny-progress{padding:10px 16px;border-radius:999px;background:rgba(201,168,76,.12);color:var(--gold-bright);font-weight:700;white-space:nowrap}
+.ny-progress b{font-size:1.2rem}
+.ny-steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:none}
+.ny-step{display:flex;gap:16px;padding:18px 20px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
+.ny-step.is-done{opacity:.65}
+.ny-num{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(201,168,76,.15);color:var(--gold-bright);font-weight:800}
+.ny-step.is-done .ny-num{background:rgba(143,220,171,.18);color:#8fdcab}
+.ny-body{flex:1;min-width:0}.ny-body h2{margin:4px 0 4px;font-size:1.1rem;font-weight:750}.ny-body p{margin:0;color:var(--light);font-size:.92rem;line-height:1.6}
+.ny-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
+.ny-check{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.88rem;cursor:pointer}
+.ny-check input{width:18px;height:18px;accent-color:var(--gold)}
+.ny-finish{margin-top:18px;text-align:center;color:var(--gold-bright);font-weight:700}
+/* Header search + command palette */
+.header-tools{display:flex;align-items:center;gap:8px}
+.header-search{display:inline-flex;align-items:center;gap:8px;height:40px;min-height:40px;padding:0 8px 0 14px;border-radius:999px;border:1px solid var(--line)!important;background:rgba(29,36,64,.85)!important;color:var(--muted);font-weight:500;font-size:.88rem}
+.header-search kbd{padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.08);font:600 .72rem Pretendard,sans-serif;color:var(--light)}
+.header-search:hover{color:#fff}
+.cmd-palette{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:12vh 16px 16px;border:0;background:rgba(8,11,22,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cmd-palette::backdrop{background:transparent}
+.cmd-box{width:min(620px,100%);margin:0 auto;border-radius:22px;border:1px solid var(--line2);background:var(--panel);box-shadow:0 40px 100px rgba(0,0,0,.6);overflow:hidden}
+.cmd-input{display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.cmd-input input{flex:1;height:58px;border:0;background:transparent;color:#fff;font-size:1.05rem;outline:none}
+.cmd-input kbd{padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.08);font:600 .72rem Pretendard,sans-serif}
+.cmd-list{list-style:none;margin:0;padding:8px;max-height:min(420px,55vh);overflow-y:auto}
+.cmd-group{padding:10px 10px 4px;font-size:.7rem;font-weight:700;color:var(--faint);letter-spacing:.05em}
+.cmd-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer}
+.cmd-item.is-active{background:rgba(201,168,76,.14)}
+.cmd-item.is-active .cmd-label{color:#fff}
+.cmd-icon{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.06);color:var(--gold-bright);font-size:.9rem}
+.cmd-label{flex:1;color:var(--light);font-weight:600}
+.cmd-item small{color:var(--muted)}
+.cmd-empty{padding:18px;text-align:center;color:var(--muted)}
+@media(max-width:768px){.header-search-label,.header-search kbd{display:none}.header-search{width:40px;padding:0;justify-content:center}}
