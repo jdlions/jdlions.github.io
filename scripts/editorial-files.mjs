@@ -29,6 +29,7 @@ export const editorialFiles = [
   'assets/js/shared/assignment-activity.js',
   'assets/js/admin/student-overview.js',
   'assets/js/admin/dashboard.js',
+  'assets/js/admin/article-board.js',
   'assets/js/admin/photo-library.js',
   'assets/js/admin/photo-manager.js',
   'assets/js/shared/student-identity.js',
