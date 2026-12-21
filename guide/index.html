@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141a2e">
+<title>PrideDesk 운영 가이드 · The Lion's Pride</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/pridedesk-icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/pridedesk-icon-180.png">
+<style>
+@font-face{font-family:'Pretendard Variable';src:url('../assets/fonts/PretendardVariable.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
+:root{--bg:#141a2e;--bg2:#10152a;--panel:#1d2440;--panel2:#232b4a;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.15);--gold:#c9a84c;--gold2:#e6c976;--text:#f5f3ef;--light:#d6d4d0;--muted:#b3b2b6;--red:#ffb3a6;--green:#8fdcab;--blue:#9cc6ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px;background:var(--bg)}
+body{margin:0;color:var(--text);font:16.5px/1.75 'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere;background:radial-gradient(1000px 560px at 80% -10%,rgba(201,168,76,.18),transparent 70%),radial-gradient(900px 600px at -10% 40%,rgba(110,140,255,.1),transparent 70%),var(--bg)}
+a{color:var(--gold2)}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:40px 24px 96px}
+nav.toc{position:sticky;top:24px;align-self:start;display:grid;gap:2px;font-size:.9rem}
+nav.toc img{height:28px;margin:0 0 18px 10px}
+nav.toc a{display:block;padding:7px 10px;border-radius:9px;color:var(--light);text-decoration:none}
+nav.toc a:hover{background:rgba(255,255,255,.06);color:#fff}
+nav.toc .grp{margin:12px 10px 4px;font-size:.7rem;font-weight:700;color:#9497a6;letter-spacing:.05em}
+main{min-width:0}
+.hero{padding:8px 0 28px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.eyebrow{margin:0 0 8px;color:var(--gold2);font-weight:700;font-size:.9rem}
+h1{margin:0;font-size:clamp(2.1rem,4.6vw,3.1rem);line-height:1.15;letter-spacing:-.04em;font-weight:850}
+h1 em{font-style:normal;color:var(--gold2)}
+.lead{margin:14px 0 0;color:var(--light);font-size:1.08rem}
+h2{margin:56px 0 14px;font-size:1.6rem;letter-spacing:-.03em;font-weight:800;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(201,168,76,.15);color:var(--gold2);font-size:1rem}
+h3{margin:28px 0 8px;font-size:1.15rem;font-weight:750}
+p{margin:10px 0}
+.rules{display:grid;gap:10px;margin:22px 0 0}
+.rule{display:flex;gap:14px;padding:16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.rule b{display:block;font-size:1.02rem}
+.rule span.x{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#17130a;font-weight:900}
+.rule small{color:var(--muted);font-size:.9rem}
+.callout{margin:18px 0;padding:16px 18px;border-radius:16px;border:1px solid rgba(201,168,76,.4);background:rgba(201,168,76,.08)}
+.callout.red{border-color:rgba(255,140,120,.4);background:rgba(255,140,120,.08)}
+.callout b{color:var(--gold2)}.callout.red b{color:var(--red)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.vs div{padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.vs h4{margin:0 0 8px;font-size:.95rem}
+.vs .bad h4{color:var(--red)}.vs .good h4{color:var(--green)}
+.vs ul{margin:0;padding-left:18px;color:var(--light);font-size:.93rem}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+ol.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(201,168,76,.15);color:var(--gold2);font-weight:800;font-size:.85rem}
+ol.steps b{display:block}
+ol.steps small{color:var(--muted)}
+.screen{margin:14px 0;padding:18px 20px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.screen h3{margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.screen .where{font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--light)}
+.screen ul{margin:8px 0 0;padding-left:20px;color:var(--light)}
+.screen li{margin:4px 0}
+kbd{padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);font:600 .82em 'Pretendard Variable',sans-serif}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;background:rgba(201,168,76,.15);color:var(--gold2);font-weight:700;font-size:.85em}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#9497a6;font-size:.78rem;font-weight:700}
+td b{color:var(--gold2)}
+.copy{position:relative;margin:12px 0;padding:16px 18px;border-radius:16px;background:var(--bg2);border:1px dashed var(--line2);white-space:pre-wrap;font-size:.95rem;color:var(--light)}
+.copy button{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:600 .8rem 'Pretendard Variable',sans-serif;cursor:pointer}
+details{margin:8px 0;padding:14px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--light)}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:12px 20px;border-radius:999px;background:var(--gold);color:#17130a;text-decoration:none;font-weight:800}
+footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0;padding-top:20px}nav.toc{position:static;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px}nav.toc img{flex-basis:100%}nav.toc .grp{display:none}nav.toc a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:.82rem}.vs{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#111}nav.toc{display:none}.wrap{display:block}.rule,.screen,ol.steps>li,details,.vs div{background:#fff;border-color:#ccc}h1 em,.eyebrow,h2 .n,a{color:#7a5c00}.copy button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="목차">
+  <img src="../assets/images/pridedesk-logo-dark-gold.webp" alt="PrideDesk" width="132" height="28">
+  <span class="grp">시작</span>
+  <a href="#rules">꼭 지킬 5가지</a>
+  <a href="#why">왜 PrideDesk인가</a>
+  <span class="grp">운영진</span>
+  <a href="#routine">매일·매주 루틴</a>
+  <a href="#screens">화면별 사용법</a>
+  <a href="#year">1년 운영 달력</a>
+  <span class="grp">부원</span>
+  <a href="#members">부원에게 안내하기</a>
+  <span class="grp">도움</span>
+  <a href="#faq">자주 묻는 질문</a>
+  <a href="#handover">인계 체크리스트</a>
+</nav>
+<main>
+<header class="hero">
+  <p class="eyebrow">The Lion's Pride · 운영진용</p>
+  <h1>영자신문부의 모든 실무는<br><em>PrideDesk에서</em> 합니다.</h1>
+  <p class="lead">과제 배부, 기사 작성·검토, 사진 수집, 공지, 편집 파일, 발행까지 전부 PrideDesk 한 곳에서 처리해요. 카톡 단톡방은 PrideDesk 링크를 공유하는 곳으로만 씁니다. 이 문서는 다음 운영진이 그대로 따라 할 수 있게 만든 사용법이에요.</p>
+  <a class="cta" href="../login/">PrideDesk 열기 →</a>
+</header>
+
+<h2 id="rules"><span class="n">!</span>꼭 지킬 5가지</h2>
+<div class="rules">
+  <div class="rule"><span class="x">1</span><div><b>사진은 PrideDesk에만 올린다</b><small>톡방에 보낸 사진은 화질이 깎이고, 누가 찍었는지·어느 기사용인지 사라져요. 톡방에 사진이 올라오면 "PrideDesk에 #태그 달아서 다시 올려 주세요"라고 안내해 주세요.</small></div></div>
+  <div class="rule"><span class="x">2</span><div><b>공지는 PrideDesk에 쓰고 카톡으로 '공유'한다</b><small>톡방에 공지를 직접 쓰지 마세요. PrideDesk 공지에 쓰고 '카톡 단톡방에 공유'를 누르면, 누가 읽었는지까지 확인할 수 있어요.</small></div></div>
+  <div class="rule"><span class="x">3</span><div><b>기사는 PrideDesk 편집기에서 쓰고 제출한다</b><small>워드 파일·구글 문서로 따로 받지 않아요. 피드백도 검토 모드에서만 줍니다. 그래야 수정 이력과 마감이 한 곳에 남아요.</small></div></div>
+  <div class="rule"><span class="x">4</span><div><b>편집 파일은 '편집 시작'으로 받고, 끝나면 새 버전을 올린다</b><small>InDesign 파일을 개인 PC나 톡방으로 돌리지 마세요. 두 사람이 동시에 고치면 작업이 사라져요.</small></div></div>
+  <div class="rule"><span class="x">5</span><div><b>모르면 <kbd>Ctrl</kbd> <kbd>K</kbd></b><small>어느 화면에서든 <kbd>Ctrl</kbd>+<kbd>K</kbd>(맥은 <kbd>⌘</kbd>+<kbd>K</kbd>)를 누르고 가고 싶은 곳을 입력하면 바로 이동해요.</small></div></div>
+</div>
+
+<h2 id="why"><span class="n">?</span>왜 PrideDesk인가</h2>
+<p>예전에는 기사 알림, 사진 제출, 마감 독촉이 전부 단톡방에서 손으로 이뤄졌어요. 메시지에 묻히고, 사진은 흩어지고, 누가 뭘 냈는지 아무도 정확히 몰랐죠.</p>
+<div class="vs">
+  <div class="bad"><h4>톡방으로 할 때</h4><ul><li>사진이 메시지에 묻혀서 다시 찾기 힘듦</li><li>누가 공지를 읽었는지 모름</li><li>기사 버전이 파일마다 다름</li><li>운영진이 바뀌면 기록이 다 사라짐</li></ul></div>
+  <div class="good"><h4>PrideDesk로 할 때</h4><ul><li>사진이 #태그별로 정리되고 원본 화질로 Drive에 저장</li><li>공지마다 읽은 사람·안 읽은 사람 확인</li><li>기사·피드백·수정 이력이 한 곳에</li><li>다음 운영진이 그대로 이어받음</li></ul></div>
+</div>
+
+<h2 id="routine"><span class="n">↻</span>매일·매주 루틴</h2>
+<h3>매일 (5분)</h3>
+<ol class="steps">
+  <li><b>관리자 화면 '오늘'을 연다</b><small>처리할 일이 순서대로 떠요. 위에서부터 하나씩 처리하면 끝이에요.</small></li>
+  <li><b>검토 대기 기사 → '검토하러 가기'</b><small>검토 모드에서 '승인하고 다음' 또는 '수정 요청 보내고 다음'으로 쭉 넘기면 돼요.</small></li>
+  <li><b>마감 미제출이 있으면 '카톡으로 알리기'</b><small>단톡방을 고르면 마감 카드가 가요. 개인에게 직접 보내도 돼요.</small></li>
+</ol>
+<h3>매주</h3>
+<ol class="steps">
+  <li><b>사진 → '태그 없음' 정리</b><small>태그 없는 사진을 골라 여러 장 선택한 뒤 태그를 한 번에 달아 주세요.</small></li>
+  <li><b>부원 → 활동 현황 확인</b><small>오래 안 들어온 부원에게 연락해 주세요.</small></li>
+  <li><b>공지 읽음 확인</b><small>공지 화면에서 막대가 짧은 공지는 '아직 안 읽은 사람'을 열어 보세요.</small></li>
+</ol>
+
+<h2 id="screens"><span class="n">▤</span>화면별 사용법</h2>
+<div class="screen"><h3>오늘 <span class="where">관리자 첫 화면</span></h3><ul><li>오늘 처리할 일 목록: 검토 대기, 마감 미제출, 제출 오류 난 학생, 오래 안 들어온 부원, 편집 파일 작업 중 표시</li><li>오른쪽 위 '공지 쓰기', '과제 배부'로 바로 시작</li><li>아래쪽 숫자 카드와 진행 현황은 전체 그림을 볼 때 참고</li></ul></div>
+<div class="screen"><h3>기사 <span class="where">검토 큐 · 보드 · 과제</span></h3><ul><li><b>보드</b>: 과제를 고르면 학생별 기사가 미작성 → 작성 중 → 검토 대기 → 수정 요청 → 승인 칸으로 보여요.</li><li><b>검토 모드</b>: 보드의 '검토 대기' 카드를 누르면 시작돼요. 왼쪽은 학생 원본(못 고침), 가운데는 편집본(직접 고침), 오른쪽은 피드백이에요. 자주 쓰는 피드백은 버튼으로 넣을 수 있어요.</li><li><b>수정 요청</b>은 학생에게 보이는 피드백을 꼭 써야 보낼 수 있어요. 보내면 학생이 다시 고칠 수 있게 열려요.</li><li><b>과제</b>: '새 과제'에서 기사 슬롯(학교기사·피처 등)과 마감을 정하고 부원에게 배부해요. 배부하면 학생 홈의 '다음 할 일'에 바로 떠요.</li><li><b>검토 큐</b>: 학생별로 모든 기사를 보고 제목으로 검색해요.</li></ul></div>
+<div class="screen"><h3>사진 <span class="where">태그 라이브러리 · 학생별 · 휴지통</span></h3><ul><li>왼쪽 태그를 누르면 그 태그 사진만 보여요. '태그 없음'으로 정리할 사진을 찾으세요.</li><li>사진을 여러 장 체크한 뒤 위쪽 바에서 태그를 달거나 뺄 수 있어요.</li><li>원본·다운로드 링크는 각 사진 카드에 있어요. 휴지통으로 보내도 Drive 원본은 지워지지 않아요.</li></ul></div>
+<div class="screen"><h3>공지 <span class="where">카톡 공유 · 읽음 확인</span></h3><ul><li>종류(공지·마감·사진 요청)를 고르고, 필요하면 마감 시간과 '맨 위에 고정'을 설정해요.</li><li>'올리고 카톡 공유'를 누르면 올리자마자 카톡 공유 창이 떠요. 단톡방을 고르면 PrideDesk로 들어오는 버튼이 달린 카드가 가요.</li><li>공지를 열면 아래에 '아직 안 읽은 사람' 명단이 있어요.</li><li>부원 사이드바에는 안 읽은 공지 개수가 배지로 떠요.</li></ul></div>
+<div class="screen"><h3>부원 <span class="where">명단 · 활동 현황</span></h3><ul><li><b>명단</b>: 가입한 부원, 기수, 활성 여부. 졸업·탈퇴 부원은 비활성으로 바꿔요(기록은 남아요).</li><li><b>가입 코드</b>: 명단 화면 아래에서 바꿔요. 새 학년마다 바꾸는 걸 권장해요.</li><li><b>활동 현황</b>: 마지막 접속, 미제출, 제출 오류를 학생별로 확인해요.</li></ul></div>
+<div class="screen"><h3>편집·발행 <span class="where">편집 파일 · 신문 발행</span></h3><ul><li>위쪽 단계 표시대로 진행해요: ① 기사 승인 → ② 편집 파일 → ③ 호수 등록 → ④ 홈페이지 공개</li><li><b>편집 파일</b>: '편집 시작'을 누르고 받은 최신본만 고치세요. 끝나면 '새 버전 업로드'. 다른 사람이 편집 중이면 기다려야 해요.</li><li><b>신문 발행</b>: 새 호수 정보(번호·계절·PDF·표지)를 등록하면 공개 홈페이지 아카이브에 자동으로 올라가요.</li></ul></div>
+<div class="screen"><h3>설정 <span class="where">편집자·알림 · 새 학년 마법사</span></h3><ul><li>편집 작업자 이름과 Slack 알림을 관리해요.</li><li><b>새 학년 마법사</b>: 3월에 한 번, 졸업생 정리부터 첫 과제 배부까지 순서대로 안내해요. 각 단계 버튼을 누르면 실제 화면으로 이동해요.</li></ul></div>
+<div class="screen"><h3>부원(학생) 화면 <span class="where">홈 · 내 기사 · 사진 · 공지</span></h3><ul><li><b>홈</b>: '다음 할 일' 카드에 지금 써야 할 기사와 마감(D-day)이 떠요. 새 공지와 수정 요청도 홈에 모여요.</li><li><b>기사 쓰기</b>: 자동 저장돼요. 다 쓰면 '선생님께 제출'. 수정 요청이 오면 오른쪽에 피드백이 보여요.</li><li><b>사진 올리기</b>: 사이드바 맨 위 노란 버튼 → 사진 고르기 → #태그 → 올리기. 끝.</li></ul></div>
+
+<h2 id="year"><span class="n">◷</span>1년 운영 달력</h2>
+<table>
+  <thead><tr><th>시기</th><th>할 일</th><th>어디서</th></tr></thead>
+  <tbody>
+    <tr><td><b>3월 초</b></td><td>새 학년 마법사: 졸업생 비활성화, 가입 코드 변경, 신입 가입 링크 공유, 운영진 인계</td><td>설정 → 새 학년 마법사</td></tr>
+    <tr><td><b>호수 시작</b></td><td>편집 파일 프로젝트 만들기, 과제 만들고 배부</td><td>편집·발행 / 기사 → 과제</td></tr>
+    <tr><td><b>작성 기간</b></td><td>매일 '오늘' 확인, 검토 모드로 피드백, 미제출 카톡 알림, 사진 요청 공지</td><td>오늘 / 기사 / 공지</td></tr>
+    <tr><td><b>마감 후</b></td><td>승인된 기사로 편집, 사진 태그로 골라 쓰기</td><td>편집·발행 / 사진</td></tr>
+    <tr><td><b>발행</b></td><td>호수 등록 → 홈페이지 아카이브 자동 공개, 단톡방에 발행 공지</td><td>편집·발행 → 신문 발행 / 공지</td></tr>
+  </tbody>
+</table>
+
+<h2 id="members"><span class="n">☺</span>부원에게 안내하기</h2>
+<p>신입 부원이 들어오면 아래 메시지를 단톡방에 그대로 보내세요. 가입 코드는 따로 알려 주세요.</p>
+<div class="copy" data-copy>[The Lion's Pride] PrideDesk 사용 안내 🦁
+앞으로 기사 작성, 사진 제출, 공지 확인은 전부 PrideDesk에서 해요.
+
+1) 가입: https://pridesk.vercel.app/signup/ (학교 Google 계정 + 가입 코드)
+2) 기사: 홈의 '다음 할 일' → 이어 쓰기 → 다 쓰면 '선생님께 제출'
+3) 사진: 왼쪽 위 노란 '사진 올리기' → 사진 고르고 #태그 달기 (톡방에 보내지 마세요!)
+4) 공지: 메뉴의 '공지'에 숫자가 뜨면 꼭 확인
+
+모르는 건 운영진에게 물어보세요!</div>
+<div class="callout"><b>톡방에 사진이 올라오면?</b> "고마워요! PrideDesk 사진 메뉴에 #태그 달아서 다시 올려 주세요 🙏"라고 짧게 안내해 주세요. 운영진이 대신 올려주기 시작하면 다시 톡방으로 돌아가요.</div>
+
+<h2 id="faq"><span class="n">?</span>자주 묻는 질문</h2>
+<details><summary>카톡 공유 버튼을 눌렀는데 아무것도 안 떠요</summary><p>카카오 개발자 콘솔의 앱 설정에 <b>https://pridesk.vercel.app</b> 도메인이 등록돼 있어야 해요. 등록이 안 됐거나 카톡이 없는 기기에서는 대신 공지 내용이 복사되니, 단톡방에 붙여 넣으면 돼요.</p></details>
+<details><summary>학생이 로그인이 안 된대요</summary><p>학교 Google 계정(@joongdong.hs.kr)으로 로그인했는지 확인하세요. 처음이라면 가입 링크와 가입 코드가 필요해요. 부원 명단에서 해당 학생이 비활성으로 되어 있지 않은지도 보세요.</p></details>
+<details><summary>학생이 제출을 잘못했어요 / 다시 고치고 싶대요</summary><p>검토 모드에서 피드백을 쓰고 '수정 요청 보내고 다음'을 누르면 학생이 다시 고칠 수 있게 열려요.</p></details>
+<details><summary>사진을 실수로 지웠어요</summary><p>사진 → 휴지통에서 복구할 수 있어요. 휴지통으로 보내도 Drive 원본은 지워지지 않아요.</p></details>
+<details><summary>편집 파일이 '다른 사람이 편집 중'이래요</summary><p>편집 중인 사람이 새 버전을 올리거나 편집을 끝내야 받을 수 있어요. 오래 방치됐다면 그 사람에게 먼저 연락하세요. 동시에 고치면 한쪽 작업이 사라져요.</p></details>
+<details><summary>새 학년이 됐는데 뭐부터 하죠?</summary><p>설정 → 새 학년 마법사를 열고 위에서부터 차례대로 하세요.</p></details>
+
+<h2 id="handover"><span class="n">⇄</span>인계 체크리스트</h2>
+<ol class="steps">
+  <li><b>관리자 공용 계정(editor@joongdong.hs.kr) 비밀번호 변경 후 직접 전달</b><small>메신저에 비밀번호를 남기지 말고 만나서 전해 주세요.</small></li>
+  <li><b>편집 작업자 이름 교체</b><small>설정 → 편집자·알림</small></li>
+  <li><b>카카오 개발자 앱·Google Search Console 권한 이전</b><small>카톡 공유와 검색 노출을 관리하는 계정이에요.</small></li>
+  <li><b>이 가이드 링크 공유</b><small>https://pridesk.vercel.app/guide/</small></li>
+  <li><b>새 학년 마법사 같이 한 번 해 보기</b><small>직접 해 보는 게 제일 빨라요.</small></li>
+</ol>
+
+<footer>PrideDesk · The Lion's Pride of Joongdong High School · Website &amp; PrideDesk by Hyunseung Yu</footer>
+</main>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(box=>{const b=document.createElement('button');b.type='button';b.textContent='복사';b.onclick=async()=>{try{await navigator.clipboard.writeText(box.firstChild.textContent.trim());b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='복사',1600);}catch{b.textContent='직접 선택해서 복사';}};box.append(b);});
+</script>
+</body>
+</html>
