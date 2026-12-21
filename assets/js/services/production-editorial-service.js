@@ -16,6 +16,8 @@ export function normalizePhoto(row) {
     byteSize,
     fileSize: row.fileSize ?? (Number.isFinite(Number(byteSize)) ? `${(Number(byteSize) / 1024 / 1024).toFixed(1)} MB` : ''),
     sourceType: row.sourceType ?? row.source_type,
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    studentName: row.studentName ?? row.student_name,
     rightsConfirmed: Boolean(row.rightsConfirmed ?? row.rights_confirmed ?? true),
     thumbnailUrl: row.thumbnailUrl || (row.id ? `/api/photos/${encodeURIComponent(row.id)}/thumbnail` : ''),
     contentUrl: row.contentUrl || (row.id ? `/api/photos/${encodeURIComponent(row.id)}/content` : ''),
@@ -111,8 +113,8 @@ export class ProductionEditorialService {
         // Retrying a partially successful selection must not resend confirmed files.
         const previous=this.uploadedFiles.get(file);
         if(previous?.key===key){created.push(previous.photo);continue;}
-        const body=new FormData();Object.entries(input).forEach(([k,v])=>body.append(k,v));
-        body.append('copyright','true');body.append('file',file);
+        const body=new FormData();Object.entries(input).forEach(([k,v])=>{if(v!==undefined&&v!==null)body.append(k,Array.isArray(v)?JSON.stringify(v):v);});
+        body.append('file',file);
         const photo=normalizePhoto(await this.request('/api/photos/upload',{method:'POST',body}));
         this.uploadedFiles.set(file,{key,photo});this.state.photos.unshift(photo);created.push(photo);onProgress({completed:index+1,total:files.length,pending:false});
       }

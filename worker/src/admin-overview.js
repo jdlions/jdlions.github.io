@@ -1,3 +1,4 @@
+import { TAGS_COLUMN } from './photo-tags.js';
 import {isNewAssignmentEligible} from '../../assets/js/shared/student-identity.js';
 // Read-only projections: no article bodies, Drive IDs, roster calls or per-student queries.
 const rows=async(db,query,args=[]) => (await db.prepare(query).bind(...args).all()).results;
@@ -31,7 +32,7 @@ export async function photoStudentSummary(db){
       WHERE NOT EXISTS(SELECT 1 FROM assignment_slot_instances i WHERE i.article_id=a.id)
     UNION ALL SELECT DISTINCT p.student_google_id,NULL,substr(p.issue_id,15),NULL,
       COALESCE((SELECT COALESCE(m.student_number||' ','')||m.name FROM members m WHERE m.google_sub=p.student_google_id),p.student_google_id),1
-      FROM photos p WHERE p.is_deleted=0 AND p.article_id IS NULL AND p.issue_id IN ('student-photo:school','student-photo:feature')
+      FROM photos p WHERE p.is_deleted=0 AND p.article_id IS NULL AND p.issue_id IN ('student-photo:school','student-photo:feature','student-photo:tagged')
   ) SELECT x.student_id studentId,MAX(x.student_name) studentName,x.article_type articleType,x.campaign_id campaignId,
     c.name campaignName,COUNT(p.id) photoCount,
     SUM(CASE WHEN p.status='unreviewed' THEN 1 ELSE 0 END) unreviewed,
@@ -44,7 +45,7 @@ export async function photoStudentSummary(db){
 }
 export async function studentPhotos(db,studentId){
   if(!studentId||studentId.length>200)throw Object.assign(new Error('Invalid student.'),{status:400,code:'invalid_student'});
-  return rows(db,`SELECT p.*,COALESCE(a.article_type,CASE WHEN p.issue_id IN ('student-photo:school','student-photo:feature') THEN substr(p.issue_id,15) END) articleType,c.name campaignName FROM photos p LEFT JOIN articles a ON a.id=p.article_id
+  return rows(db,`SELECT p.*,${TAGS_COLUMN},COALESCE(a.article_type,CASE WHEN p.issue_id IN ('student-photo:school','student-photo:feature','student-photo:tagged') THEN substr(p.issue_id,15) END) articleType,c.name campaignName FROM photos p LEFT JOIN articles a ON a.id=p.article_id
     LEFT JOIN assignment_slot_instances i ON i.article_id=a.id LEFT JOIN assignment_campaigns c ON c.id=i.campaign_id
-    WHERE p.is_deleted=0 AND p.student_google_id=? AND (a.id IS NOT NULL OR p.issue_id IN ('student-photo:school','student-photo:feature')) ORDER BY p.created_at DESC,p.id DESC`,[studentId]);
+    WHERE p.is_deleted=0 AND p.student_google_id=? AND (a.id IS NOT NULL OR p.issue_id IN ('student-photo:school','student-photo:feature','student-photo:tagged')) ORDER BY p.created_at DESC,p.id DESC`,[studentId]);
 }

@@ -3,5 +3,10 @@
     "mode": "additive",
     "sha256": "d830bc70b2fa7a346ac47f5668c075897d61784136d72519d865be8f865b142c",
     "reason": "Reviewed PR #46: nullable limits default to NULL; new audit table is empty. No existing rows are updated or deleted."
+  },
+  "0015_photo_tags.sql": {
+    "mode": "additive",
+    "sha256": "e2f8c63a53a78a0b58051d6bdd9914d5dc264aec6d2329bc5d8f6d4a18fff01c",
+    "reason": "Photo tags: new empty photo_tags table only. No existing rows are updated or deleted; legacy school/feature photos are read as tags at query time."
   }
 }

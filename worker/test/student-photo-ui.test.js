@@ -12,9 +12,10 @@ test('student photo upload maps Drive failures to actionable Korean messages', (
   assert.doesNotMatch(source, /toast\(err\.message,'error'\)/);
 });
 
-test('student photo form resets only after all uploads succeed', () => {
-  const submit = source.slice(source.indexOf("document.querySelector('[data-upload-form]').onsubmit"));
-  assert.ok(submit.indexOf('await editorialService.submitPhotos') < submit.indexOf('form.reset()'));
-  const catchBlock = submit.slice(submit.indexOf('catch(err)'));
-  assert.doesNotMatch(catchBlock, /form\.reset\(\)/);
+const upload = await readFile(new URL('../../assets/js/student/photo-upload.js', import.meta.url), 'utf8');
+test('student photo sheet resets only after all uploads succeed', () => {
+  const submit = upload.slice(upload.indexOf('form.onsubmit'));
+  assert.ok(submit.indexOf('await onSubmit') < submit.indexOf('reset();'));
+  assert.doesNotMatch(submit.slice(submit.indexOf('catch(error)'), submit.indexOf('finally')), /reset\(\)/);
+  assert.doesNotMatch(upload + source, /name="photoType"|copyright/);
 });
