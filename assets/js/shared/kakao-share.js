@@ -17,10 +17,14 @@ export function loadKakao(){
   return loading;
 }
 
+const IMAGE='https://pridesk.vercel.app/assets/images/pridedesk-social.jpg';
 export function noticeTemplate(notice,url){
   const kind={deadline:'⏰ 마감',photo:'📷 사진 요청'}[notice.kind]||'📢 공지';
-  const text=`[${kind}] ${notice.title}\n\n${String(notice.body||'').slice(0,160)}${String(notice.body||'').length>160?'…':''}`;
-  return {objectType:'text',text:text.slice(0,200),link:{webUrl:url,mobileWebUrl:url},buttonTitle:'PrideDesk에서 보기'};
+  const body=String(notice.body||'').replace(/\s+/g,' ').trim();
+  const due=notice.dueAt?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date(notice.dueAt)):'';
+  const description=[due&&`마감 ${due}`,body].filter(Boolean).join(' · ');
+  const link={webUrl:url,mobileWebUrl:url};
+  return {objectType:'feed',content:{title:`[${kind}] ${notice.title}`.slice(0,80),description:(description||'PrideDesk에서 확인해 주세요.').slice(0,120),imageUrl:IMAGE,imageWidth:1200,imageHeight:630,link},buttons:[{title:'PrideDesk에서 보기',link}]};
 }
 
 export async function kakaoShareNotice(notice,url){

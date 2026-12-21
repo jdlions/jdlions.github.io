@@ -75,23 +75,26 @@ test('official branding and social assets resolve within the versioned build; or
  const files=await readdir(output,{recursive:true});assert(!files.some(x=>x.includes('branding/source')));
  for(const page of ['login','admin','student','signup']){
   const html=await readFile(resolve(output,page,'index.html'),'utf8');
-  assert.match(html,/pridedesk-logo-dark-gold\.webp/);assert.match(html,/pridedesk-icon-16\.png/);assert.match(html,/pridedesk-icon-32\.png/);assert.match(html,/pridedesk-icon-180\.png/);assert.match(html,/noindex, nofollow/);
+  assert.match(html,/pridedesk-logo-dark-gold\.webp/);assert.match(html,/pridedesk-icon-16\.png/);assert.match(html,/pridedesk-icon-32\.png/);assert.match(html,/pridedesk-icon-180\.png/);assert.match(html,page==='login'?/index, follow/:/noindex, nofollow/);
   for(const item of html.matchAll(/srcset="([^"]+)"/g))for(const candidate of item[1].split(','))await access(resolve(output,page,candidate.trim().split(/\s+/)[0]));
  }
  const login=await readFile(resolve(output,'login/index.html'),'utf8');const image=login.match(/property="og:image" content="([^"]+)"/)[1];const url=new URL(image);assert.equal(url.origin,'https://pridesk.vercel.app');assert.match(url.pathname,/assets\/build-[a-f0-9]+\/images\/pridedesk-social\.webp/);await access(resolve(output,'.'+url.pathname));assert(login.includes('name="twitter:image" content="'+image+'"'));
 });
 
 
-test('social preview metadata shares the root URL and image without relaxing noindex or login routing',async()=>{
+test('only the login page is indexable; workspaces stay noindex and share previews keep the social image',async()=>{
  const html=await readFile(resolve(output,'login/index.html'),'utf8');
  const meta=key=>html.match(new RegExp('(?:name|property)="'+key+'" content="([^"\\n]+)"'))?.[1];
  for(const key of ['og:title','twitter:title'])assert.equal(meta(key),"PrideDesk · The Lion's Pride");
  for(const key of ['description','og:description','twitter:description'])assert.equal(meta(key),'중동고등학교 영자신문부 공식 기사 작성·편집 워크스페이스');
- assert.equal(meta('og:url'),'https://pridesk.vercel.app/');assert.equal(meta('og:image'),meta('twitter:image'));assert.equal(meta('og:image:type'),'image/webp');assert.equal(meta('og:image:width'),'1200');assert.equal(meta('og:image:height'),'630');assert.equal(meta('twitter:card'),'summary_large_image');assert.equal(meta('robots'),'noindex, nofollow');
+ assert.equal(meta('og:url'),'https://pridesk.vercel.app/');assert.equal(meta('og:image'),meta('twitter:image'));assert.equal(meta('og:image:type'),'image/webp');assert.equal(meta('og:image:width'),'1200');assert.equal(meta('og:image:height'),'630');assert.equal(meta('twitter:card'),'summary_large_image');assert.equal(meta('robots'),'index, follow');assert.match(html,/rel="canonical" href="https:\/\/pridesk\.vercel\.app\/login\/"/);
  const bytes=await readFile(resolve(output,'.'+new URL(meta('og:image')).pathname));assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
  const config=JSON.parse(await readFile(resolve(root,'vercel.json'),'utf8'));
  assert(config.redirects.some(r=>r.source==='/'&&r.destination==='/login/'&&r.permanent===false));
- assert(config.headers[0].headers.some(h=>h.key==='X-Robots-Tag'&&h.value==='noindex, nofollow'));
+ const robotsRule=config.headers.find(h=>h.headers.some(x=>x.key==='X-Robots-Tag'&&x.value==='noindex, nofollow'));assert(robotsRule);
+ const rx=new RegExp('^'+robotsRule.source+'$');for(const path of ['/admin/','/student/','/signup/','/api/session','/'])assert(rx.test(path),path);for(const path of ['/login/','/robots.txt','/sitemap.xml'])assert(!rx.test(path),path);
+ const robots=await readFile(resolve(output,'robots.txt'),'utf8');assert.match(robots,/Allow: \/login\//);assert.match(robots,/Disallow: \/\n/);assert.match(await readFile(resolve(output,'sitemap.xml'),'utf8'),/https:\/\/pridesk\.vercel\.app\/login\//);
+ for(const page of ['admin','student','signup'])assert.match(await readFile(resolve(output,page,'index.html'),'utf8'),/noindex, nofollow/);
 });
 
 

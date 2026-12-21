@@ -68,7 +68,7 @@ for(const width of [390,820,1440])test('native dark options, independent setting
   await expect(select.locator('option')).toHaveText(['작업자 선택','편집장 유현승','부편집장 김우준']);
   await expect.poll(()=>select.evaluate(el=>getComputedStyle(el).colorScheme)).toBe('dark');
   for(const option of await select.locator('option').all()){
-    await expect(option).toHaveCSS('background-color','rgb(21, 21, 28)');
+    await expect(option).toHaveCSS('background-color','rgb(29, 36, 64)');
     await expect(option).toHaveCSS('color','rgb(244, 241, 233)');
   }
   // Open the browser's native picker and choose both actual operators by keyboard.

@@ -21,12 +21,14 @@
   ],
   "headers": [
     { "source": "/(.*)", "headers": [
-      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Referrer-Policy", "value": "strict-origin" },
       { "key": "Cache-Control", "value": "private, no-store" },
       { "key": "CDN-Cache-Control", "value": "no-store" },
       { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+    ] },
+    { "source": "/((?!login/|sitemap\\.xml|robots\\.txt|assets/).*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
     ] },
     { "source": "/assets/:path*", "headers": [
       { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
