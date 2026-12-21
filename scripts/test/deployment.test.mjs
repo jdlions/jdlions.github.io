@@ -58,7 +58,7 @@ function smokeResponse(url){
   if(path.startsWith('/api/'))return Response.json({error:{code:'authentication_required'}},{status:401,headers:{'Cache-Control':'private, no-store'}});
   if(path==='/deployment.json')return Response.json({commit,assets:'assets/build-1234567890abcdef/'},{headers:{'Cache-Control':'private, no-store'}});
   if(path.startsWith('/assets/'))return new Response('asset',{headers:{'Cache-Control':'public, max-age=3600, must-revalidate'}});
-  return new Response('<meta name="robots" content="noindex"><script src="../assets/build-1234567890abcdef/js/admin/admin-app.js"></script>',{headers:{'Cache-Control':'private, no-store'}});
+  return new Response('<meta name="robots" content="'+(path==='/login/'?'index, follow':'noindex')+'"><script src="../assets/build-1234567890abcdef/js/admin/admin-app.js"></script>',{headers:{'Cache-Control':'private, no-store'}});
 }
 test('production smoke is read-only and does not create users, submissions or Slack messages',async()=>{
   const calls=[];await productionSmoke(commit,async(url,options)=>{calls.push({url,options});return smokeResponse(url);});
