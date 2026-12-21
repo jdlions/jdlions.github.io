@@ -16,7 +16,7 @@ import { repository } from './repository.js';
 import { DOCX_MIME, MAX_DOCX_BYTES, parseDocx } from './docx.js';
 import { pridedeskRequest } from './pridedesk-proxy.js';
 import { IssuePublications, publicArchiveResponse } from './issue-publications.js';
-import { listNotices, getNotice, createNotice, updateNotice, deleteNotice, markNoticeRead, noticeReaders, unreadNoticeCount, readNoticeJson } from './notices.js';
+import { listNotices, getNotice, createNotice, updateNotice, deleteNotice, markNoticeRead, noticeReaders, unreadNoticeCount, unreadNoticeSummary, readNoticeJson } from './notices.js';
 import { STANDALONE_ISSUES, TAGGED_ISSUE, normalizeTags, photoTags, tagCounts, photoLibrary, editPhotoTags } from './photo-tags.js';
 
 const SESSION_SECONDS = 45 * 60;
@@ -205,7 +205,7 @@ async function routeApiWork(request,env,pathname,viewer){
     return response(null,204,env);
   }
   if(pathname.startsWith('/api/editorial-files/'))return routeEditorialFiles(request,env,viewer,pathname);
-  if (pathname === '/api/session' && request.method === 'GET') { let unreadNotices = 0; try { unreadNotices = await unreadNoticeCount(env.DB, viewer); } catch {} return ok({ authenticated: true, user: { id: viewer.sub, name: viewer.name, email: viewer.email, role: viewer.role, studentId: viewer.studentId,profileUpdate:profileSuggestion(viewer), unreadNotices } }, env); }
+  if (pathname === '/api/session' && request.method === 'GET') { let unreadNotices = 0, unreadNoticeList = []; try { [unreadNotices, unreadNoticeList] = await Promise.all([unreadNoticeCount(env.DB, viewer), unreadNoticeSummary(env.DB, viewer)]); } catch {} return ok({ authenticated: true, user: { id: viewer.sub, name: viewer.name, email: viewer.email, role: viewer.role, studentId: viewer.studentId,profileUpdate:profileSuggestion(viewer), unreadNotices, unreadNoticeList } }, env); }
   if (['/api/members/roster','/api/classroom/students'].includes(pathname) && request.method === 'GET') { requireAdmin(viewer); return ok({students:await new Members(env.DB).roster({forAssignment:true})},env); }
   if(pathname==='/api/admin/signup-code'){
     requireAdmin(viewer);const signup=new Signup(env.DB,env.SESSION_SECRET);
