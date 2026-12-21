@@ -38,3 +38,8 @@ export async function kakaoShareReminder({title,due,url}){
   const link={webUrl:url,mobileWebUrl:url};
   Kakao.Share.sendDefault({objectType:'feed',content:{title:`⏰ ${title}`.slice(0,80),description:`${when?`마감 ${when} · `:''}아직 제출 안 했으면 PrideDesk에서 제출해 주세요`.slice(0,120),imageUrl:IMAGE,imageWidth:1200,imageHeight:630,link},buttons:[{title:'PrideDesk 열기',link}]});
 }
+
+export async function kakaoShareLink({title,description,url,button='열기'}){
+  const Kakao=await loadKakao();const link={webUrl:url,mobileWebUrl:url};
+  Kakao.Share.sendDefault({objectType:'feed',content:{title:String(title).slice(0,80),description:String(description||'').slice(0,120),imageUrl:IMAGE,imageWidth:1200,imageHeight:630,link},buttons:[{title:button,link}]});
+}
