@@ -130,3 +130,10 @@ export async function unreadNoticeCount(db, viewer) {
     AND NOT EXISTS(SELECT 1 FROM notice_reads r WHERE r.notice_id=n.id AND r.member_id=?)`).bind(viewer.memberId || '').first();
   return Number(row?.n || 0);
 }
+
+export async function unreadNoticeSummary(db, viewer, limit = 3) {
+  const { results } = await db.prepare(`SELECT n.id, n.title, n.kind, m.name AS author_name FROM notices n LEFT JOIN members m ON m.id=n.created_by_member_id
+    WHERE n.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM notice_reads r WHERE r.notice_id=n.id AND r.member_id=?)
+    ORDER BY n.pinned DESC, n.created_at DESC LIMIT ?`).bind(viewer.memberId || '', limit).all();
+  return results.map(r => ({ id: r.id, title: r.title, kind: r.kind, authorName: r.author_name || '편집부' }));
+}

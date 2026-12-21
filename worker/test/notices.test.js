@@ -45,6 +45,9 @@ test('admin posts, edits and soft-deletes notices; students read and receipts co
   assert.equal(studentList[0].read, false);
   assert.equal(studentList[0].readCount, undefined, 'students do not see read stats');
   assert.equal((await (await f.send('/api/notices/unread-count', 'GET', null, 'student')).json()).count, 1);
+  const sessionUser = (await (await f.send('/api/session', 'GET', null, 'student')).json()).user;
+  assert.equal(sessionUser.unreadNotices, 1);
+  assert.deepEqual(sessionUser.unreadNoticeList, [{ id: notice.id, title: '사진 제출 마감', kind: 'photo', authorName: sessionUser.unreadNoticeList[0].authorName }]);
 
   assert.equal((await f.send('/api/notices/' + notice.id + '/read', 'POST', null, 'student')).status, 200);
   assert.equal((await f.send('/api/notices/' + notice.id + '/read', 'POST', null, 'student')).status, 200, 'idempotent');

@@ -19,7 +19,7 @@ const badgeCount=()=>Number(document.querySelector('[data-notice-count]')?.datas
 
 function body(text){return e(text||'').replace(/\n/g,'<br>');}
 
-export function createNotices({role,navigate}){
+export function createNotices({role,navigate,onUnread}){
   const admin=role==='admin';let generation=0;
   const cancel=()=>{generation++;};
   async function render(root,route={}){
@@ -29,17 +29,17 @@ export function createNotices({role,navigate}){
     try{list=await api('/api/notices');}catch(error){if(!live())return;root.innerHTML=`<p role="status">${e(error.message)}</p><button data-notice-retry>다시 시도</button>`;root.querySelector('[data-notice-retry]').onclick=()=>render(root,route);return;}
     if(!live())return;
     const open=route.notice?list.find(n=>n.id===route.notice):null;
-    const unread=list.filter(n=>!n.read).length;setNoticeBadge(unread);
+    const unread=list.filter(n=>!n.read).length;setNoticeBadge(unread);onUnread?.(list.filter(n=>!n.read));
     root.innerHTML=`<header class="page-head"><div><p class="eyebrow">PrideDesk · 공지</p><h1>공지</h1><p>${admin?'공지를 쓰고 단톡방에 바로 공유하세요. 누가 읽었는지도 여기서 확인합니다.':unread?`안 읽은 공지가 ${unread}개 있어요.`:'모든 공지를 읽었어요.'}</p></div>${admin?'<button class="btn-primary" data-notice-new>＋ 공지 쓰기</button>':''}</header>
     <div class="notice-layout ${open?'has-detail':''}"><section class="notice-list" aria-label="공지 목록">${list.length?list.map(n=>`<button type="button" class="notice-row ${n.read?'':'is-unread'} ${open?.id===n.id?'is-active':''}" data-notice-open="${e(n.id)}"><span class="notice-dot" aria-hidden="true"></span><span class="notice-main"><span class="notice-meta">${n.pinned?'<span class="notice-chip is-pin">고정</span>':''}<span class="notice-chip kind-${e(n.kind)}">${e(KIND_LABEL[n.kind]||'공지')}</span>${n.dueAt?`<span class="notice-due">마감 ${e(due(n.dueAt))}</span>`:''}</span><b>${e(n.title)}</b><span class="notice-sub">${e(n.authorName)} · ${e(when(n.createdAt))}${admin?` · 읽음 ${n.readCount}/${n.memberCount}`:''}</span></span>${admin?`<span class="notice-read-bar" aria-hidden="true"><i style="width:${n.memberCount?Math.round(n.readCount/n.memberCount*100):0}%"></i></span>`:''}</button>`).join(''):emptyState('아직 공지가 없어요',admin?'첫 공지를 쓰고 단톡방에 공유해 보세요.':'새 공지가 올라오면 여기에 표시돼요.')}</section>
     <section class="notice-detail" data-notice-detail>${open?'':`<div class="notice-empty">${admin?'왼쪽에서 공지를 고르거나 새 공지를 쓰세요.':'왼쪽에서 공지를 골라 읽어 주세요.'}</div>`}</section></div>`;
     root.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=()=>navigate({view:'notices',notice:b.dataset.noticeOpen}));
     root.querySelector('[data-notice-new]')?.addEventListener('click',()=>compose(root,null,route));
-    if(open)await detail(root,open,stamp);
+    if(open)await detail(root,open,stamp,list);
     if(route.compose==='1'&&admin)compose(root,null,route);
   }
 
-  async function detail(root,notice,stamp){
+  async function detail(root,notice,stamp,list=[]){
     const host=root.querySelector('[data-notice-detail]');
     host.innerHTML=`<article class="notice-article panel"><button type="button" class="notice-back" data-notice-back>← 목록</button><div class="notice-meta">${notice.pinned?'<span class="notice-chip is-pin">고정</span>':''}<span class="notice-chip kind-${e(notice.kind)}">${e(KIND_LABEL[notice.kind]||'공지')}</span></div><h2>${e(notice.title)}</h2><p class="notice-by">${e(notice.authorName)} · ${e(when(notice.createdAt))}${notice.updatedAt&&notice.updatedAt!==notice.createdAt?' · 수정됨':''}</p>${notice.dueAt?`<p class="notice-deadline">⏰ 마감 ${e(due(notice.dueAt))}</p>`:''}<div class="notice-body">${body(notice.body)||'<span class="muted">내용 없음</span>'}</div>
     <div class="notice-actions"><button type="button" class="btn-kakao" data-notice-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2.5 7.4 2.5 11.5c0 2.6 1.7 4.9 4.3 6.2l-.9 3.3 3.8-2.5c.7.1 1.5.2 2.3.2 5.5 0 9.5-3.4 9.5-7.5S17.5 4 12 4z"/></svg>카톡 단톡방에 공유</button><button type="button" data-notice-copy>링크 복사</button>${admin?'<button type="button" data-notice-edit>수정</button><button type="button" class="btn-danger" data-notice-delete>삭제</button>':''}</div>
@@ -52,7 +52,7 @@ export function createNotices({role,navigate}){
       host.querySelector('[data-notice-delete]').onclick=async ev=>{if(!confirm('이 공지를 삭제할까요? 학생 화면에서 사라집니다.'))return;ev.currentTarget.disabled=true;try{await api('/api/notices/'+encodeURIComponent(notice.id),{method:'DELETE'});toast('공지를 삭제했어요.');navigate({view:'notices'});}catch(error){toast(error.message,'error');ev.currentTarget.disabled=false;}};
       try{const r=await api('/api/notices/'+encodeURIComponent(notice.id)+'/readers');if(stamp!==generation)return;const box=host.querySelector('[data-notice-readers]');const people=list=>list.map(p=>`<span class="reader">${e(p.studentNumber?p.studentNumber+' ':'')}${e(p.name)}</span>`).join('')||'<span class="muted">없음</span>';box.innerHTML=`<div class="readers-head"><b>읽음 ${r.read.length}</b><span class="muted">/ ${r.read.length+r.unread.length}명</span></div><details ${r.unread.length?'open':''}><summary>아직 안 읽은 사람 ${r.unread.length}명</summary><div class="reader-list">${people(r.unread)}</div></details><details><summary>읽은 사람 ${r.read.length}명</summary><div class="reader-list">${people(r.read)}</div></details>`;}catch(error){const box=host.querySelector('[data-notice-readers]');if(box)box.innerHTML=`<p class="muted">${e(error.message)}</p>`;}
     }
-    if(!notice.read){notice.read=true;try{await api('/api/notices/'+encodeURIComponent(notice.id)+'/read',{method:'POST'});root.querySelector(`[data-notice-open="${CSS.escape(notice.id)}"]`)?.classList.remove('is-unread');setNoticeBadge(badgeCount()-1);}catch{notice.read=false;}}
+    if(!notice.read){notice.read=true;try{await api('/api/notices/'+encodeURIComponent(notice.id)+'/read',{method:'POST'});root.querySelector(`[data-notice-open="${CSS.escape(notice.id)}"]`)?.classList.remove('is-unread');setNoticeBadge(badgeCount()-1);onUnread?.(list.filter(n=>!n.read));}catch{notice.read=false;}}
   }
 
   function shareText(n){return `[The Lion's Pride 공지] ${n.title}${n.dueAt?`\n마감: ${due(n.dueAt)}`:''}\n\n${(n.body||'').slice(0,400)}\n\nPrideDesk에서 보기: ${noticeUrl(n.id)}`;}
