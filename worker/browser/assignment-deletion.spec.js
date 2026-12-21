@@ -20,7 +20,7 @@ async function setup(page,{articles=2,failSummary=false,failDelete=false}={}){
   }else throw new Error('Unexpected route '+path);
   await route.fulfill({json:path==='/api/native/articles'&&Array.isArray(data)?pageResponse(data):data});
  });
- await page.goto('/admin/');if(page.viewportSize().width<768)await page.getByRole('button',{name:'메뉴 열기'}).click();await page.locator('[data-admin-view=assignments]').click();
+ await page.goto('/admin/');await page.evaluate(()=>{location.hash='view=assignments';});
  await page.locator('[data-delete-campaign]').click();
  return {calls,release:()=>release()};
 }

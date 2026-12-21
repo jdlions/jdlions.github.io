@@ -73,7 +73,7 @@ test('login with a valid session returns to the role page',async({page})=>{
   await setup(page,'student');await page.goto('/login/');await expect(page).toHaveURL(/student/);await expect(page.locator('[data-view=dashboard]')).toBeVisible();
 });
 test('assignment filters escape panel clipping and open upward near viewport edge',async({page})=>{
-  await setup(page);await page.locator('[data-admin-view=assignments]').click();
+  await setup(page);await page.locator('.side-nav [data-admin-view=articles]').click();await page.locator('[data-admin-subnav] [data-admin-view=assignments]').click();
   await page.locator('.assignment-toolbar').evaluate(el=>{el.style.marginTop='450px';});
   const trigger=page.locator('[data-assignment-type]').locator('..').locator('button').first();await trigger.scrollIntoViewIfNeeded();
   await trigger.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().bottom-innerHeight+40));
