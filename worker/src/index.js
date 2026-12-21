@@ -16,6 +16,7 @@ import { repository } from './repository.js';
 import { DOCX_MIME, MAX_DOCX_BYTES, parseDocx } from './docx.js';
 import { pridedeskRequest } from './pridedesk-proxy.js';
 import { IssuePublications, publicArchiveResponse } from './issue-publications.js';
+import { listNotices, getNotice, createNotice, updateNotice, deleteNotice, markNoticeRead, noticeReaders, unreadNoticeCount, readNoticeJson } from './notices.js';
 import { STANDALONE_ISSUES, TAGGED_ISSUE, normalizeTags, photoTags, tagCounts, photoLibrary, editPhotoTags } from './photo-tags.js';
 
 const SESSION_SECONDS = 45 * 60;
@@ -204,7 +205,7 @@ async function routeApiWork(request,env,pathname,viewer){
     return response(null,204,env);
   }
   if(pathname.startsWith('/api/editorial-files/'))return routeEditorialFiles(request,env,viewer,pathname);
-  if (pathname === '/api/session' && request.method === 'GET') return ok({ authenticated: true, user: { id: viewer.sub, name: viewer.name, email: viewer.email, role: viewer.role, studentId: viewer.studentId,profileUpdate:profileSuggestion(viewer) } }, env);
+  if (pathname === '/api/session' && request.method === 'GET') { let unreadNotices = 0; try { unreadNotices = await unreadNoticeCount(env.DB, viewer); } catch {} return ok({ authenticated: true, user: { id: viewer.sub, name: viewer.name, email: viewer.email, role: viewer.role, studentId: viewer.studentId,profileUpdate:profileSuggestion(viewer), unreadNotices } }, env); }
   if (['/api/members/roster','/api/classroom/students'].includes(pathname) && request.method === 'GET') { requireAdmin(viewer); return ok({students:await new Members(env.DB).roster({forAssignment:true})},env); }
   if(pathname==='/api/admin/signup-code'){
     requireAdmin(viewer);const signup=new Signup(env.DB,env.SESSION_SECRET);
@@ -314,6 +315,16 @@ async function routeApiWork(request,env,pathname,viewer){
   if(photoContent&&request.method==='GET'){const photo=await authorizePhotoViewer(repo,photoContent[1],viewer);return photoContentResponse(photo,viewer.accessToken);}
   const photoOriginal=pathname.match(/^\/api\/photos\/([^/]+)\/original$/);
   if(photoOriginal&&request.method==='GET'){const photo=await authorizePhotoViewer(repo,photoOriginal[1],viewer);if(viewer.role==='student'&&standalonePhoto(photo))return photoContentResponse(photo,viewer.accessToken);return new Response(null,{status:302,headers:{Location:`https://drive.google.com/open?id=${encodeURIComponent(photo.drive_file_id)}`,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});}
+  if(pathname==='/api/notices'&&request.method==='GET')return ok(await listNotices(env.DB,viewer),env);
+  if(pathname==='/api/notices/unread-count'&&request.method==='GET')return ok({count:await unreadNoticeCount(env.DB,viewer)},env);
+  if(pathname==='/api/notices'&&request.method==='POST'){requireAdmin(viewer);return ok(await createNotice(env.DB,await readNoticeJson(request),viewer),env,201);}
+  {const m=pathname.match(/^\/api\/notices\/([A-Za-z0-9-]{1,64})(\/read|\/readers)?$/);if(m){const id=m[1],sub=m[2]||'';
+    if(!sub&&request.method==='GET')return ok(await getNotice(env.DB,id,viewer),env);
+    if(!sub&&request.method==='PATCH'){requireAdmin(viewer);return ok(await updateNotice(env.DB,id,await readNoticeJson(request),viewer),env);}
+    if(!sub&&request.method==='DELETE'){requireAdmin(viewer);return ok(await deleteNotice(env.DB,id,viewer),env);}
+    if(sub==='/read'&&request.method==='POST')return ok(await markNoticeRead(env.DB,id,viewer),env);
+    if(sub==='/readers'&&request.method==='GET'){requireAdmin(viewer);return ok(await noticeReaders(env.DB,id),env);}
+  }}
   if(pathname==='/api/photo-tags'&&request.method==='GET')return ok(await tagCounts(env.DB),env);
   if(pathname==='/api/admin/photo-library'&&request.method==='GET'){requireAdmin(viewer);const q=new URL(request.url).searchParams;const page=await photoLibrary(env.DB,{tag:q.get('tag')||'',untagged:q.get('untagged')==='1',q:q.get('q')||'',limit:q.get('limit'),offset:q.get('offset')});return ok({...page,photos:page.photos.map(photoForClient)},env);}
   if(pathname==='/api/admin/photo-tags'&&request.method==='POST'){requireAdmin(viewer);return ok(await editPhotoTags(env.DB,await readSmallJson(request)),env);}
