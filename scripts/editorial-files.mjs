@@ -14,6 +14,7 @@ export const editorialFiles = [
   'assets/images/pridedesk-logo-white-2x.webp',
   'assets/images/pridedesk-logo-white.webp',
   'assets/images/pridedesk-social.webp',
+  'assets/images/pridedesk-social.jpg',
   'assets/images/pridedesk-symbol-gold.webp',
   'assets/images/pridedesk-symbol-white.webp',
   'assets/images/favicon.png',

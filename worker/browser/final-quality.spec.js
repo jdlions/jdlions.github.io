@@ -38,5 +38,5 @@ test('public SEO, resolved images and internal noindex are consistent',async({pa
  for(const property of ['og:title','og:description','og:image','og:url'])await expect(page.locator('meta[property="'+property+'"]')).toHaveAttribute('content',/.+/);
  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content','summary');expect(await page.locator('img[src^="data:"]').count()).toBe(0);
  expect(await page.locator('img:not([width]),img:not([height])').count()).toBe(0);
- await page.route('**/api/session',r=>r.fulfill({json:{authenticated:false,user:null}}));await page.goto('/login/');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');await page.locator('[data-google-login]').focus();await expect(page.locator('[data-google-login]')).toBeFocused();
+ await page.route('**/api/session',r=>r.fulfill({json:{authenticated:false,user:null}}));await page.goto('/login/');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','index, follow');await page.locator('[data-google-login]').focus();await expect(page.locator('[data-google-login]')).toBeFocused();
 });

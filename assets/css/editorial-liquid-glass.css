@@ -1,8 +1,8 @@
 /* PrideDesk 2026 theme: flat near-black surfaces, warm gold accents, pill controls.
    File name kept for compatibility with the shell loader and tests. */
-:root{--bg:#07080f;--bg2:#0b0c14;--panel:#11121b;--panel2:#161722;--panel3:#1c1d29;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--gold:#c9a84c;--gold-bright:#e6c976;--gold-soft:rgba(201,168,76,.14);--white:#f0ede8;--light:#c8c5c0;--muted:#a9a6a1;--faint:#8a8784;--danger:#ff9b8f;--blue:#9cc6ff;--green:#8fdcab;--warning:#e6c976;--radius:24px;--side:248px;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 50px -24px rgba(0,0,0,.7)}
+:root{--bg:#141a2e;--bg2:#10152a;--panel:#1d2440;--panel2:#232b4a;--panel3:#2b3456;--side-bg:#171d34;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.15);--gold:#c9a84c;--gold-bright:#e6c976;--gold-soft:rgba(201,168,76,.14);--white:#f5f3ef;--light:#d6d4d0;--muted:#b3b2b6;--faint:#9497a6;--danger:#ff9b8f;--blue:#9cc6ff;--green:#8fdcab;--warning:#e6c976;--radius:24px;--side:248px;--shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 44px -24px rgba(0,0,0,.55)}
 html{color-scheme:dark;background:var(--bg)}
-body,body:not(.login-page){min-height:100vh;background:radial-gradient(900px 520px at 78% -12%,rgba(201,168,76,.12),transparent 70%),var(--bg);color:var(--white);letter-spacing:-.015em}
+body,body:not(.login-page){min-height:100vh;background:radial-gradient(1000px 560px at 78% -12%,rgba(201,168,76,.16),transparent 70%),radial-gradient(900px 600px at -10% 110%,rgba(110,140,255,.12),transparent 70%),var(--bg);color:var(--white);letter-spacing:-.015em}
 ::selection{background:rgba(230,201,118,.3);color:#fff}
 
 /* Shell: the header reads as the top of the sidebar on desktop. */
@@ -13,8 +13,8 @@ body,body:not(.login-page){min-height:100vh;background:radial-gradient(900px 520
 .brand-lockup .official-brand img{height:30px;width:auto}
 .brand-lockup small{display:none}
 .header-tools{margin-left:auto}
-.header-user{height:40px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(17,18,27,.85);color:var(--light);font-size:.85rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.app-sidebar{top:0;bottom:0;left:0;width:var(--side);padding:84px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;background:#0a0b12;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto;display:flex;flex-direction:column}
+.header-user{height:40px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(29,36,64,.85);color:var(--light);font-size:.85rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.app-sidebar{top:0;bottom:0;left:0;width:var(--side);padding:84px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--side-bg);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto;display:flex;flex-direction:column}
 .app-sidebar:before{content:none}
 .side-title{margin:0 12px 12px;color:var(--faint);font:700 .7rem/1 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:.08em;text-transform:none}
 .side-nav{gap:2px}
@@ -74,17 +74,17 @@ button:active,.button-link:active{transform:scale(.98)}
 .photo-thumb{background:var(--panel3)}
 .photo-thumb:after{content:none}
 .photo-info{background:none}
-.modal{background:rgba(3,3,7,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal{background:rgba(8,11,22,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .modal-card{border-radius:28px;background:var(--panel);box-shadow:0 40px 100px rgba(0,0,0,.6)}
 .photo-modal-head,.photo-review-actions{background:var(--panel);backdrop-filter:none}
-.photo-preview{border-radius:16px;background:#040408}
+.photo-preview{border-radius:16px;background:#0c1022}
 .toast{border:0;border-radius:14px;background:var(--white);color:#07080f;box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:none}
 .archive-preview{background:var(--bg2);border-color:var(--line);box-shadow:none}
 .editorial-footer{border:0;color:var(--muted)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 
 /* Login keeps its own composition; only surfaces are flattened. */
-.login-page{background:radial-gradient(900px 520px at 80% -10%,rgba(201,168,76,.16),transparent 70%),var(--bg)}
+.login-page{background:radial-gradient(1000px 560px at 80% -10%,rgba(201,168,76,.2),transparent 70%),radial-gradient(900px 600px at -10% 110%,rgba(110,140,255,.14),transparent 70%),var(--bg)}
 .login-page:before{content:none}
 .login-card{position:relative;overflow:hidden;width:min(680px,100%);padding:44px;border:1px solid var(--line);border-radius:32px;background:var(--panel);box-shadow:0 40px 100px rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
 .login-card:before,.login-card:after{content:none}
@@ -97,7 +97,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (max-width:768px){
  .icon-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px}
  .app-sidebar:not(.is-open){visibility:hidden}
- .app-header{height:56px;padding:0 12px;background:rgba(7,8,15,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
+ .app-header{height:56px;padding:0 12px;background:rgba(20,26,46,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
  .brand-lockup{width:auto}
  .app-sidebar{top:56px;width:min(290px,calc(100vw - 24px));padding:18px 14px;transform:translate(-105%);box-shadow:24px 0 80px rgba(0,0,0,.6);transition:transform .2s}
  .app-sidebar.is-open{transform:none}
@@ -116,6 +116,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion:reduce){.quick:hover,.photo-card--gallery:hover,.article-card:hover,button:active,.button-link:active{transform:none}}
 @media (forced-colors:active){.panel,.app-header,.app-sidebar,.modal-card,button,input,select,textarea{border:1px solid CanvasText}.side-nav .is-active{outline:2px solid Highlight}}
 select{color-scheme:dark}
-select option,select optgroup{background-color:#15151c;color:#f4f1e9}
+select option,select optgroup{background-color:#1d2440;color:#f4f1e9}
 select option:disabled{color:#aaa59c}
 @media (forced-colors:active){select option,select optgroup{background-color:Canvas;color:CanvasText}select option:disabled{color:GrayText}}

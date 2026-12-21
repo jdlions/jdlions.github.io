@@ -16,15 +16,15 @@ test('editorial shell and login use official PrideDesk artwork instead of a plac
 });
 
 test('PrideDesk 2026 theme uses flat solid surfaces instead of blurred glass', () => {
-  assert.match(css, /--panel:#11121b/);
+  assert.match(css, /--panel:#1d2440/);
   assert.match(css, /\.panel,\.modal-card\{[^}]*background:var\(--panel\)[^}]*backdrop-filter:none/);
   assert.match(css, /\.btn-primary\{[^}]*background:var\(--gold\)/);
   assert.match(css, /\.side-nav \.is-active\{[^}]*background:rgba\(255,255,255,\.07\)/);
   assert.doesNotMatch(css, /mix-blend-mode:screen/);
 });
 
-test('theme palette stays near-black and warm gold without decorative blue casts', () => {
-  assert.match(css, /--bg:#07080f/);
+test('theme palette stays deep navy and warm gold', () => {
+  assert.match(css, /--bg:#141a2e/);
   assert.match(css, /--gold:#c9a84c/);
   assert.match(css, /--gold-bright:#e6c976/);
   assert.doesNotMatch(css, /#06101f|#0a1a2f|#071321|rgba\(40,112,185|rgba\(61,131,199/);

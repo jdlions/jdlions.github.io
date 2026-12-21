@@ -59,7 +59,7 @@ export function createNotices({role,navigate}){
   async function share(n){
     try{await kakaoShareNotice(n,noticeUrl(n.id));}
     catch(error){
-      if(navigator.share){try{await navigator.share({title:n.title,text:shareText(n)});return;}catch(shareError){if(shareError?.name==='AbortError')return;}}
+      if(navigator.share){try{await navigator.share({text:`[The Lion's Pride ${KIND_LABEL[n.kind]||'공지'}] ${n.title}${n.dueAt?`\n마감: ${due(n.dueAt)}`:''}\n\n${(n.body||'').slice(0,300)}`,url:noticeUrl(n.id)});return;}catch(shareError){if(shareError?.name==='AbortError')return;}}
       try{await navigator.clipboard.writeText(shareText(n));toast('카카오톡을 열 수 없어 내용을 복사했어요. 단톡방에 붙여 넣으세요.');}catch{toast(error.message||'공유하지 못했어요.','error');}
     }
   }

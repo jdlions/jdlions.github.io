@@ -27,7 +27,8 @@ for (const file of editorialFiles) {
   } else await cp(resolve(repository, file), target);
 }
 // Vercel never navigates or fetches directly to the Worker origin.
-await writeFile(resolve(output, assetPath('assets/js/config.js')), `export const editorialConfig = Object.freeze({ mode: 'production', apiBaseUrl: '' });
+const kakaoJsKey = (await readFile(resolve(repository, 'assets/js/config.js'), 'utf8')).match(/kakaoJsKey:\s*'([0-9a-f]{32})'/)?.[1] || '';
+await writeFile(resolve(output, assetPath('assets/js/config.js')), `export const editorialConfig = Object.freeze({ mode: 'production', apiBaseUrl: '', kakaoJsKey: '${kakaoJsKey}' });
 export function editorialUrl(path) { return path; }
 `);
 for (const page of ['login', 'admin', 'student', 'signup']) {
@@ -37,7 +38,9 @@ for (const page of ['login', 'admin', 'student', 'signup']) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
 }
-await writeFile(resolve(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+// Only the public sign-in page is indexable so "PrideDesk" finds the service; workspaces stay private.
+await writeFile(resolve(output, 'robots.txt'), 'User-agent: *\nAllow: /$\nAllow: /login/\nAllow: /assets/\nDisallow: /\n\nSitemap: https://pridesk.vercel.app/sitemap.xml\n');
+await writeFile(resolve(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://pridesk.vercel.app/login/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url></urlset>\n');
 // Public release metadata contains only immutable commit/asset identifiers.
 // The global HTML/API no-store policy also covers this verification file.
 const commit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || '';
