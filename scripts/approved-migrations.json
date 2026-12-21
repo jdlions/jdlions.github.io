@@ -8,5 +8,10 @@
     "mode": "additive",
     "sha256": "e2f8c63a53a78a0b58051d6bdd9914d5dc264aec6d2329bc5d8f6d4a18fff01c",
     "reason": "Photo tags: new empty photo_tags table only. No existing rows are updated or deleted; legacy school/feature photos are read as tags at query time."
+  },
+  "0016_notices.sql": {
+    "mode": "additive",
+    "sha256": "4f93c93d88b2f0ae2974f9e24018ec84ea36baffa94fa91cb23cfb06b3533990",
+    "reason": "Notices: two new empty tables (notices, notice_reads). No existing rows are updated or deleted."
   }
 }

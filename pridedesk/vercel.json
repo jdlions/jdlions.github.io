@@ -23,7 +23,7 @@
     { "source": "/(.*)", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
       { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "Referrer-Policy", "value": "strict-origin" },
       { "key": "Cache-Control", "value": "private, no-store" },
       { "key": "CDN-Cache-Control", "value": "no-store" },
       { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }

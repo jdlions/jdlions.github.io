@@ -37,6 +37,8 @@ export const editorialFiles = [
   'assets/js/shared/editorial-transfer.js',
   'assets/js/shared/editorial-download.js',
   'assets/js/shared/editorial-download-worker.js',
+  'assets/js/shared/notices.js',
+  'assets/js/shared/kakao-share.js',
   'assets/js/student/photo-upload.js',
   'assets/js/student/student-app.js',
   'assets/js/auth/auth-service.js',
