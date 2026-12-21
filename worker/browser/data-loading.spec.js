@@ -11,7 +11,7 @@ async function setup(page,role='admin',hold={}){
  await page.goto('/'+role+'/');return calls;
 }
 test('admin first render needs only session and summary; photos/assignments/roster load on demand once',async({page})=>{
- const calls=await setup(page);await expect(page.locator('[data-view=dashboard] h1')).toHaveText('대시보드');expect(calls).toEqual(['/api/session','/api/admin/dashboard']);
+ const calls=await setup(page);await expect(page.locator('[data-view=dashboard] h1')).toHaveText('오늘');expect(calls).toEqual(['/api/session','/api/admin/dashboard']);
  await page.locator('[data-admin-view=photos]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진');expect(calls.filter(x=>x==='/api/admin/photo-library')).toHaveLength(1);await page.locator('[data-library-students]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('학생별 사진');expect(calls.filter(x=>x==='/api/admin/photo-students')).toHaveLength(1);
  await page.locator('[data-admin-view=articles]').click();await expect(page.locator('[data-open]')).toBeVisible();expect(calls.filter(x=>x==='/api/admin/article-overview')).toHaveLength(1);
  await page.locator('.side-nav [data-admin-view=articles]').click();await page.locator('[data-admin-subnav] [data-admin-view=assignments]').click();await page.locator('[data-new-assignment]').click();await expect(page.locator('[name=studentId]')).toHaveCount(1);expect(calls.filter(x=>x==='/api/members/roster')).toHaveLength(1);
@@ -28,7 +28,7 @@ test('failed article API does not block publications and retries only its own da
 });
 test('photo API timeout shows retry and navigation remains usable',async({page})=>{
  await page.clock.install();let stalled=true;const calls=await setup(page,'admin',{'/api/admin/photo-library':r=>stalled?new Promise(()=>{}):r.fulfill({json:{photos:[],hasMore:false}})});
- await expect(page.locator('[data-view=dashboard] h1')).toHaveText('대시보드');await page.locator('[data-admin-view=photos]').click();await expect.poll(()=>calls.includes('/api/admin/photo-library')).toBe(true);
+ await expect(page.locator('[data-view=dashboard] h1')).toHaveText('오늘');await page.locator('[data-admin-view=photos]').click();await expect.poll(()=>calls.includes('/api/admin/photo-library')).toBe(true);
  await page.clock.fastForward(61000);await expect(page.locator('[data-view=photos]')).toContainText('요청 시간이 초과');
  stalled=false;await page.locator('[data-overview-retry]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진');
  await page.locator('[data-admin-view=articles]').click();await expect(page.locator('[data-open]')).toBeVisible();

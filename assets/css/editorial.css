@@ -395,3 +395,20 @@ dialog{font-family:inherit}
 .photo-tag-filter .tag-chip{min-height:32px;padding:0 13px}
 .side-upload{width:100%;min-height:42px;margin:0 0 12px;border-radius:12px!important;background:var(--gold)!important;border-color:var(--gold)!important;color:#17130a!important;font-weight:800}
 .side-upload:hover{background:var(--gold-bright)!important}
+/* Admin today */
+.today-head p b{color:var(--gold-bright)}
+.today-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.today-list{display:grid;gap:0;padding:6px 8px!important;margin-bottom:22px}
+.today-item{display:flex;align-items:center;gap:14px;padding:14px 12px;border-top:1px solid var(--line)}
+.today-item:first-child{border-top:0}
+.today-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.06);color:var(--light)}
+.today-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tone-gold .today-icon{background:rgba(201,168,76,.15);color:var(--gold-bright)}
+.tone-red .today-icon{background:rgba(255,140,120,.14);color:#ffb3a6}
+.tone-blue .today-icon{background:rgba(156,198,255,.14);color:#9cc6ff}
+.today-text{flex:1;min-width:0}.today-text b{display:block;font-weight:700}.today-text small{display:block;margin-top:2px;color:var(--muted);font-size:.84rem}
+.today-go{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-weight:650;font-size:.88rem;text-decoration:none;color:var(--white)}
+.today-go:hover{background:rgba(255,255,255,.07)}
+.today-remind{min-height:38px!important;font-size:.85rem}
+@media(max-width:768px){.today-item{flex-wrap:wrap}.today-text{flex-basis:calc(100% - 60px)}.today-go,.today-remind{margin-left:54px}}
+.control-dashboard .panel,.control-dashboard .control-kpi{background:var(--panel)}
