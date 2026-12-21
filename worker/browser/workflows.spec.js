@@ -10,7 +10,7 @@ async function setup(page,role='admin',{queue=true}={}){
     else if(path==='/api/admin/dashboard')data={assignment:{campaign:null,progress:[]},editorial:null,errors:{}};
     else if(path==='/api/native/articles'||path==='/api/admin/article-overview'){data=[article];}
     else if(path==='/api/assignments')data={campaigns:[],assignments:[]};
-    else if(path==='/api/photos')data=[];
+    else if(path==='/api/photos'||path==='/api/photo-tags')data=[];
     else if(path==='/api/members/roster')data={students:[]};
     else if(path==='/api/photos/upload'){uploads++;await new Promise(r=>releaseUpload=r);if(failUpload)return route.fulfill({status:500,json:{error:{message:'Upload failed'}}});data={id:'p1',filename:'photo.png'};}
     else if(path.endsWith('/editor')){if(failSave)return route.fulfill({status:500,json:{error:{message:'Save failed'}}});const input=req.postDataJSON();Object.assign(article,{titleKo:input.titleKo,editorDraftHtml:input.contentHtml,studentFeedback:input.studentFeedback});data=article;}
@@ -41,7 +41,7 @@ test('dropdown overlay does not move toolbar and long IDs do not overlap dates',
 });
 test('student repeated submits issue one upload and recover controls',async({page})=>{
   const state=await setup(page,'student');await page.locator('[data-open-upload]').first().click();
-  await page.locator('[name=files]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('image')});await page.locator('[name=caption]').fill('caption');await page.locator('[name=photographer]').fill('name');await page.locator('[name=copyright]').check();
+  await page.locator('[name=files]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('image')});await page.locator('[name=caption]').fill('caption');
   await page.locator('[data-upload-form]').evaluate(form=>{for(let i=0;i<5;i++)form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});
   await expect(page.locator('[data-upload-form]')).toHaveAttribute('aria-busy','true');await expect(page.locator('[name=files]')).toBeDisabled();expect(state.uploads()).toBe(1);state.release();await expect(page.locator('[name=files]')).toBeEnabled();await expect(page.locator('[data-upload-modal]')).not.toHaveClass(/is-open/);
 });
@@ -51,13 +51,13 @@ for(const role of ['admin','student'])test(role+' browser back/forward restores 
 });
 test('failed upload unlocks the form and preserves the selected file for retry',async({page})=>{
   const state=await setup(page,'student');state.failUpload();await page.locator('[data-open-upload]').first().click();
-  const category=page.locator('[name=photoType]');await expect(category).toBeEnabled();
+  const tagInput=page.locator('[data-upload-tag-input]');await expect(tagInput).toBeEnabled();
   await page.locator('[name=files]').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from('image')});
-  await category.selectOption('school');
-  await page.locator('[name=caption]').fill('caption');await page.locator('[name=photographer]').fill('name');await page.locator('[name=copyright]').check();
-  await page.getByRole('button',{name:'제출하기',exact:true}).click();
+  await tagInput.fill('행사');await tagInput.press('Enter');
+  await page.locator('[name=caption]').fill('caption');
+  await page.locator('[data-upload-submit]').click();
   await expect.poll(state.uploads).toBe(1);state.release();await expect(page.locator('[name=files]')).toBeEnabled();
-  await expect(page.locator('[data-upload-modal]')).toHaveClass(/is-open/);expect(await page.locator('[name=files]').evaluate(el=>el.files.length)).toBe(1);
+  await expect(page.locator('[data-upload-modal]')).toHaveClass(/is-open/);await expect(page.locator('.upload-thumb img')).toHaveCount(1);await expect(page.locator('[data-upload-tags] .tag-chip')).toHaveText(['#행사 ×']);
   await expect(page.locator('dialog[open] [data-dialog-status]')).toContainText('일시적인 오류');
 });
 test('login restored from back-forward cache revalidates the session',async({page})=>{

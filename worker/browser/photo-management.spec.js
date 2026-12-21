@@ -11,8 +11,9 @@ async function setup(page,fallback=false){let deleted=false;const writes=[],phot
  else if(p==='/api/photos/trash')data=deleted?[{...photo,deletedByName:'관리자',studentName:'테스트 학생',deleted_at:'2026-11-02T00:00:00Z'}]:[];
  else if(p.endsWith('/thumbnail'))return fallback?r.fulfill({status:404,json:{error:{code:'google_api_error'}}}):r.fulfill({contentType:'image/png',body:pixel});
  else if(p.endsWith('/preview'))return r.fulfill({contentType:'text/html',body:'<html><body>Private viewer</body></html>'});
+ else if(p==='/api/photo-tags')data=[];else if(p==='/api/admin/photo-library')data={photos:[],hasMore:false};
  else throw Error(p);await r.fulfill({json:data});});
- await page.goto('/admin/#view=photos');await page.locator('[data-photo-student]').click();return writes;}
+ await page.goto('/admin/#view=photos&by=student');await page.locator('[data-photo-student]').click();return writes;}
 for(const width of [390,820,1440])test('bounded private preview, confirmed trash and restoration '+width,async({page},info)=>{
  await page.setViewportSize({width,height:900});const writes=await setup(page);const img=page.locator('[data-photo-thumbnail]');await expect(img).toBeVisible();await expect(page.locator('[data-preview-status]')).toHaveCount(0);const box=await img.boundingBox();expect(box.height).toBeLessThanOrEqual(width<768?260:400);expect(await img.evaluate(i=>getComputedStyle(i).objectFit)).toBe('contain');await expect(page.getByRole('link',{name:'Drive 원본 열기'})).toHaveAttribute('href','/api/photos/photo/original');await expect(page.getByRole('link',{name:'다운로드',exact:true})).toHaveAttribute('href','/api/photos/photo/download');
  await page.screenshot({path:info.outputPath('preview.png'),fullPage:true,animations:'disabled'});await page.locator('[data-photo-delete]').click();const dialog=page.getByRole('dialog');await expect(dialog).toContainText('기사에 연결된 사진');await expect(dialog).toContainText('사진 <img src=x>.png');await expect(dialog.locator('img')).toHaveCount(0);await expect(dialog.locator('input')).toBeFocused();await page.keyboard.press('Escape');await expect(page.locator('[data-photo-delete]')).toBeFocused();expect(writes).toEqual([]);

@@ -30,7 +30,13 @@ test('D1 photo rows normalize to the frontend camelCase model', () => {
 test('successful upload adds the new photo to the in-memory list immediately',async()=>{
   const calls=[];const service=ProductionEditorialService.empty({role:'student'},async(path,init)=>{calls.push({path,body:init.body});return{id:'new-photo',issue_id:'issue-1',article_submission_id:'article-1',student_google_id:'student-1',caption:'새 사진'};});
   await service.submitPhotos({issueId:'issue-1',articleSubmissionId:'article-1',caption:'새 사진'},[new File(['x'],'photo.jpg',{type:'image/jpeg'})]);
-  assert.equal(service.listPhotos()[0].id,'new-photo');assert.equal(calls.length,1);assert.equal(calls[0].body.get('copyright'),'true');
+  assert.equal(service.listPhotos()[0].id,'new-photo');assert.equal(calls.length,1);assert.equal(calls[0].body.get('copyright'),null);
+});
+
+test('photo upload sends tags as JSON and no category or rights checkbox',async()=>{
+  const calls=[];const service=ProductionEditorialService.empty({role:'student'},async(path,init)=>{calls.push(init.body);return{id:'p',tags:['박람회']};});
+  const [photo]=await service.submitPhotos({tags:['박람회','120주년'],caption:''},[new File(['x'],'a.jpg',{type:'image/jpeg'})]);
+  assert.equal(calls[0].get('tags'),'["박람회","120주년"]');assert.equal(calls[0].get('photoType'),null);assert.equal(calls[0].get('copyright'),null);assert.deepEqual(photo.tags,['박람회']);
 });
 
 test('photo gallery uses authenticated lazy-loaded image URLs',async()=>{
@@ -134,11 +140,11 @@ test('public and internal surfaces use the PrideDesk brand and shared credit', a
     assert.match(html,/PrideDesk/);
   }
   assert.match(login,/Website &amp; PrideDesk by/);
-  assert.match(login,/35기 Hyunseung Yu/);
+  assert.match(login,/Hyunseung Yu/);
   for(const html of [admin,student])assert.match(html,/class="sidebar-credit" data-sidebar-credit/);
   const shell=await readFile(new URL('../../assets/js/shared/shell.js',import.meta.url),'utf8');
   assert.match(shell,/Website &amp; PrideDesk by/);
-  assert.match(shell,/<strong>35기 Hyunseung Yu<\/strong>/);
+  assert.match(shell,/<strong>Hyunseung Yu<\/strong>/);
   assert.match(shell,/mailto:dylanyu@outlook.kr/);
 });
 

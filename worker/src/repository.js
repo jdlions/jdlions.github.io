@@ -1,3 +1,4 @@
+import { STANDALONE_ISSUES, TAGS_COLUMN, insertTagStatements } from './photo-tags.js';
 import {assignmentTargetsSql,isMemberRecipient,resolveMemberAssignments} from './member-assignments.js';
 import {draftSummary} from '../../assets/js/shared/article-preview.js';
 export function summarizeArticle(article){
@@ -23,9 +24,9 @@ const parseSlot = row => row && ({id:row.id,campaignId:row.campaign_id,articleTy
 
 export class D1EditorialRepository {
   constructor(db) { this.db = db; }
-  async createPhoto(input) { const id=crypto.randomUUID(), timestamp=now(); await this.db.prepare('INSERT INTO photos(id,issue_id,article_submission_id,article_id,student_google_id,drive_file_id,filename,mime_type,byte_size,caption,photographer,source_type,rights_confirmed,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,input.issueId,input.articleSubmissionId,input.articleId||null,input.studentGoogleId,input.driveFileId,input.filename,input.mimeType,input.byteSize,input.caption,input.photographer,input.sourceType,input.rightsConfirmed?1:0,'unreviewed',timestamp,timestamp).run(); return this.getPhoto(id); }
-  async listPhotos(studentId) { let q="SELECT * FROM photos WHERE is_deleted=0 AND (article_id IS NOT NULL OR issue_id IN ('student-photo:school','student-photo:feature'))",args=[];if(studentId){q+=' AND student_google_id=?';args.push(studentId);}q+=' ORDER BY created_at DESC';return (await this.db.prepare(q).bind(...args).all()).results; }
-  async getPhoto(id,includeDeleted=false) { return this.db.prepare('SELECT * FROM photos WHERE id=?'+(includeDeleted?'':' AND is_deleted=0')).bind(id).first(); }
+  async createPhoto(input) { const id=crypto.randomUUID(), timestamp=now(); const insert=this.db.prepare('INSERT INTO photos(id,issue_id,article_submission_id,article_id,student_google_id,drive_file_id,filename,mime_type,byte_size,caption,photographer,source_type,rights_confirmed,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,input.issueId,input.articleSubmissionId,input.articleId||null,input.studentGoogleId,input.driveFileId,input.filename,input.mimeType,input.byteSize,input.caption,input.photographer,input.sourceType,input.rightsConfirmed?1:0,'unreviewed',timestamp,timestamp); if(input.tags?.length){await this.db.batch([insert,...insertTagStatements(this.db,id,input.tags,timestamp)]);}else{await insert.run();} return this.getPhoto(id); }
+  async listPhotos(studentId) { let q=`SELECT p.*, ${TAGS_COLUMN} FROM photos p WHERE p.is_deleted=0 AND (p.article_id IS NOT NULL OR p.issue_id IN ('${STANDALONE_ISSUES.join("','")}'))`,args=[];if(studentId){q+=' AND p.student_google_id=?';args.push(studentId);}q+=' ORDER BY p.created_at DESC';return (await this.db.prepare(q).bind(...args).all()).results; }
+  async getPhoto(id,includeDeleted=false) { return this.db.prepare(`SELECT p.*, ${TAGS_COLUMN} FROM photos p WHERE p.id=?`+(includeDeleted?'':' AND p.is_deleted=0')).bind(id).first(); }
   async listPhotoTrash(){return (await this.db.prepare(`SELECT p.*,m.name deletedByName,r.name restoredByName,COALESCE(s.student_number||' ','')||s.name studentName FROM photos p LEFT JOIN members m ON m.id=p.deleted_by_member_id LEFT JOIN members r ON r.id=p.restored_by_member_id LEFT JOIN members s ON s.google_sub=p.student_google_id WHERE p.is_deleted=1 ORDER BY p.deleted_at DESC,p.id DESC`).all()).results;}
   async changePhotoDeletion(id,actor,deleted){
     const timestamp=now();

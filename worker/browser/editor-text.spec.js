@@ -30,7 +30,7 @@ test('admin counter changes with another article',async({page})=>{
 for(const role of ['student','admin'])for(const width of [390,820,1440])test(role+' sidebar credit and counter layout '+width,async({page},info)=>{
  await page.setViewportSize({width,height:500});await setup(page,{role,status:role==='admin'?'reviewing':'draft'});
  if(await page.locator('[data-menu]').isVisible())await page.locator('[data-menu]').click();
- const credit=page.locator('.app-sidebar .sidebar-credit');await expect(credit).toContainText("© 2026 The Lion's Pride");await expect(credit.locator('strong')).toHaveText('35기 Hyunseung Yu');
+ const credit=page.locator('.app-sidebar .sidebar-credit');await expect(credit).toContainText("© 2026 The Lion's Pride");await expect(credit.locator('strong')).toHaveText('Hyunseung Yu');
  await expect(credit.locator('a')).toHaveAttribute('href','mailto:dylanyu@outlook.kr');await expect(credit.locator('a')).toContainText('Developer Contact');await expect(credit.locator('a')).toContainText('dylanyu@outlook.kr');
  await editorLayout(page);await credit.locator('a').scrollIntoViewIfNeeded();
  const {side,foot,nav,logout}=await page.evaluate(()=>Object.fromEntries(Object.entries({side:'.app-sidebar',foot:'.app-sidebar .sidebar-credit',nav:'.side-nav',logout:'[data-logout]'}).map(([key,selector])=>[key,document.querySelector(selector).getBoundingClientRect().toJSON()])));

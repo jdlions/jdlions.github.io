@@ -5,14 +5,14 @@ async function setup(page,role='admin',hold={}){
  await page.route('**/api/**',async route=>{
   const path=new URL(route.request().url()).pathname;calls.push(path);
   if(hold[path])return hold[path](route);
-  const data=path==='/api/session'?{authenticated:true,user:{role,studentId:'s',name:'Test'}}:path==='/api/admin/article-overview'?overviewResponse([article]):path==='/api/native/articles'?[article]:path==='/api/native/articles/a'?{...article,draftHtml:'<p>Full detail</p>',studentFeedback:'Feedback',revisions:[]}:path==='/api/assignments'?{campaigns:[],assignments:[]}:path==='/api/members/roster'?{students:[{id:'s',name:'Student'}]}:path==='/api/publications'?{issues:[],nextNumber:35}:[];
+  const data=path==='/api/session'?{authenticated:true,user:{role,studentId:'s',name:'Test'}}:path==='/api/admin/article-overview'?overviewResponse([article]):path==='/api/native/articles'?[article]:path==='/api/native/articles/a'?{...article,draftHtml:'<p>Full detail</p>',studentFeedback:'Feedback',revisions:[]}:path==='/api/assignments'?{campaigns:[],assignments:[]}:path==='/api/members/roster'?{students:[{id:'s',name:'Student'}]}:path==='/api/publications'?{issues:[],nextNumber:35}:path==='/api/admin/photo-library'?{photos:[],hasMore:false}:[];
   await route.fulfill({json:path==='/api/native/articles'&&Array.isArray(data)?pageResponse(data):data});
  });
  await page.goto('/'+role+'/');return calls;
 }
 test('admin first render needs only session and summary; photos/assignments/roster load on demand once',async({page})=>{
  const calls=await setup(page);await expect(page.locator('[data-view=dashboard] h1')).toHaveText('대시보드');expect(calls).toEqual(['/api/session','/api/admin/dashboard']);
- await page.locator('[data-admin-view=photos]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진 관리');expect(calls.filter(x=>x==='/api/admin/photo-students')).toHaveLength(1);
+ await page.locator('[data-admin-view=photos]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진');expect(calls.filter(x=>x==='/api/admin/photo-library')).toHaveLength(1);await page.locator('[data-library-students]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('학생별 사진');expect(calls.filter(x=>x==='/api/admin/photo-students')).toHaveLength(1);
  await page.locator('[data-admin-view=articles]').click();await expect(page.locator('[data-open]')).toBeVisible();expect(calls.filter(x=>x==='/api/admin/article-overview')).toHaveLength(1);
  await page.locator('[data-admin-view=assignments]').click();await page.locator('[data-new-assignment]').click();await expect(page.locator('[name=studentId]')).toHaveCount(1);expect(calls.filter(x=>x==='/api/members/roster')).toHaveLength(1);
 });
@@ -27,10 +27,10 @@ test('failed article API does not block publications and retries only its own da
  fail=false;await page.locator('[data-admin-view=articles]').click();await expect(page.locator('.queue-tools')).toBeVisible();expect(calls.filter(x=>x==='/api/admin/article-overview')).toHaveLength(2);expect(calls).not.toContain('/api/assignments');
 });
 test('photo API timeout shows retry and navigation remains usable',async({page})=>{
- await page.clock.install();let stalled=true;const calls=await setup(page,'admin',{'/api/admin/photo-students':r=>stalled?new Promise(()=>{}):r.fulfill({json:[]})});
- await expect(page.locator('[data-view=dashboard] h1')).toHaveText('대시보드');await page.locator('[data-admin-view=photos]').click();await expect.poll(()=>calls.includes('/api/admin/photo-students')).toBe(true);
+ await page.clock.install();let stalled=true;const calls=await setup(page,'admin',{'/api/admin/photo-library':r=>stalled?new Promise(()=>{}):r.fulfill({json:{photos:[],hasMore:false}})});
+ await expect(page.locator('[data-view=dashboard] h1')).toHaveText('대시보드');await page.locator('[data-admin-view=photos]').click();await expect.poll(()=>calls.includes('/api/admin/photo-library')).toBe(true);
  await page.clock.fastForward(61000);await expect(page.locator('[data-view=photos]')).toContainText('요청 시간이 초과');
- stalled=false;await page.locator('[data-overview-retry]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진 관리');
+ stalled=false;await page.locator('[data-overview-retry]').click();await expect(page.locator('[data-view=photos] h1')).toHaveText('사진');
  await page.locator('[data-admin-view=articles]').click();await expect(page.locator('[data-open]')).toBeVisible();
 });
 test('session timeout offers retry and permits fresh sign-in',async({page})=>{
@@ -43,5 +43,5 @@ test('session timeout offers retry and permits fresh sign-in',async({page})=>{
 test('summary list opens full detail and photo upload needs no article fetch',async({page})=>{
  const calls=await setup(page,'student');await expect(page.locator('[data-open]')).toBeVisible();
  await page.locator('[data-open]').click();await expect(page.locator('[data-editor]')).toHaveText('Full detail');expect(calls.filter(x=>x==='/api/native/articles/a')).toHaveLength(1);
- await page.locator('[data-open-upload]').first().click();await expect(page.locator('[name=photoType] option')).toHaveText(['피처 (Feature)','학교 (School)']);await expect(page.locator('[name=articleSubmissionId],[data-article-picker]')).toHaveCount(0);
+ await page.locator('[data-open-upload]').first().click();await expect(page.locator('[data-upload-tag-input]')).toBeVisible();await expect(page.locator('[name=photoType],[name=articleSubmissionId],[data-article-picker]')).toHaveCount(0);
 });

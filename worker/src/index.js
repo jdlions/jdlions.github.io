@@ -16,14 +16,16 @@ import { repository } from './repository.js';
 import { DOCX_MIME, MAX_DOCX_BYTES, parseDocx } from './docx.js';
 import { pridedeskRequest } from './pridedesk-proxy.js';
 import { IssuePublications, publicArchiveResponse } from './issue-publications.js';
+import { STANDALONE_ISSUES, TAGGED_ISSUE, normalizeTags, photoTags, tagCounts, photoLibrary, editPhotoTags } from './photo-tags.js';
 
 const SESSION_SECONDS = 45 * 60;
 const allowedPhotoTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 export function validateStudentPhoto(file, photoType) {
-  if (!['school','feature'].includes(photoType)) throw Object.assign(new Error('피처 또는 학교 유형을 선택해 주세요.'), {status:400,code:'invalid_photo_type'});
+  // photoType is optional now: new uploads use tags instead of a school/feature type.
+  if (photoType && !['school','feature'].includes(photoType)) throw Object.assign(new Error('피처 또는 학교 유형을 선택해 주세요.'), {status:400,code:'invalid_photo_type'});
   if (!(file instanceof File) || !allowedPhotoTypes.has(file.type) || !file.size || file.size > 15 * 1024 * 1024 || file.name.length>255 || /[\x00-\x1f\x7f\/\\]/.test(file.name)) throw Object.assign(new Error('Upload a JPEG, PNG, or WebP file no larger than 15 MB.'), { status: 400, code: 'invalid_photo' });
 }
-const standalonePhoto=photo=>!photo.article_id&&['student-photo:school','student-photo:feature'].includes(photo.issue_id);
+const standalonePhoto=photo=>!photo.article_id&&STANDALONE_ISSUES.includes(photo.issue_id);
 const scopes = [
   'openid', 'email', 'profile',
   'https://www.googleapis.com/auth/drive.file'
@@ -150,7 +152,8 @@ export async function createPhotoAfterDrive(repo, photo) {
 export function photoForClient(row) {
   if (!row) return row;
   const id = encodeURIComponent(row.id);
-  return { ...row, ...(standalonePhoto(row)?{articleType:row.issue_id.slice(14)}:{}), rightsConfirmed: Boolean(row.rights_confirmed ?? row.rightsConfirmed ?? true), thumbnailUrl: `/api/photos/${id}/thumbnail`, contentUrl: `/api/photos/${id}/content`, originalUrl: `/api/photos/${id}/original`, previewUrl:`/api/photos/${id}/preview`,downloadUrl:`/api/photos/${id}/download` };
+  const { tags_joined, ...rest } = row;
+  return { ...rest, tags: photoTags(row), ...(standalonePhoto(row)?{articleType:row.issue_id.slice(14)}:{}), rightsConfirmed: Boolean(row.rights_confirmed ?? row.rightsConfirmed ?? true), thumbnailUrl: `/api/photos/${id}/thumbnail`, contentUrl: `/api/photos/${id}/content`, originalUrl: `/api/photos/${id}/original`, previewUrl:`/api/photos/${id}/preview`,downloadUrl:`/api/photos/${id}/download` };
 }
 
 export async function authorizePhotoViewer(repo, photoId, viewer) {
@@ -311,13 +314,17 @@ async function routeApiWork(request,env,pathname,viewer){
   if(photoContent&&request.method==='GET'){const photo=await authorizePhotoViewer(repo,photoContent[1],viewer);return photoContentResponse(photo,viewer.accessToken);}
   const photoOriginal=pathname.match(/^\/api\/photos\/([^/]+)\/original$/);
   if(photoOriginal&&request.method==='GET'){const photo=await authorizePhotoViewer(repo,photoOriginal[1],viewer);if(viewer.role==='student'&&standalonePhoto(photo))return photoContentResponse(photo,viewer.accessToken);return new Response(null,{status:302,headers:{Location:`https://drive.google.com/open?id=${encodeURIComponent(photo.drive_file_id)}`,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});}
+  if(pathname==='/api/photo-tags'&&request.method==='GET')return ok(await tagCounts(env.DB),env);
+  if(pathname==='/api/admin/photo-library'&&request.method==='GET'){requireAdmin(viewer);const q=new URL(request.url).searchParams;const page=await photoLibrary(env.DB,{tag:q.get('tag')||'',untagged:q.get('untagged')==='1',q:q.get('q')||'',limit:q.get('limit'),offset:q.get('offset')});return ok({...page,photos:page.photos.map(photoForClient)},env);}
+  if(pathname==='/api/admin/photo-tags'&&request.method==='POST'){requireAdmin(viewer);return ok(await editPhotoTags(env.DB,await readSmallJson(request)),env);}
   if(pathname==='/api/photos/upload'&&request.method==='POST'){
     requireStudent(viewer);const form=await request.formData(),file=form.get('file'),photoType=String(form.get('photoType')||'');
-    if(form.get('copyright')!=='true')throw Object.assign(new Error('Rights confirmation is required.'),{status:400,code:'rights_confirmation_required'});
+    // Tags replace the old school/feature type and the rights checkbox.
+    const tags=normalizeTags(form.get('tags'));
     validateStudentPhoto(file,photoType);
     if(form.get('articleSubmissionId')||form.get('articleId'))throw Object.assign(new Error('사진 유형만 선택해 주세요.'),{status:400,code:'article_link_not_supported'});
     const drive=await uploadToDrive(file,env.DRIVE_UPLOAD_FOLDER_ID,viewer.accessToken);
-    const photo={issueId:'student-photo:'+photoType,articleSubmissionId:'',articleId:null,studentGoogleId:viewer.studentId,driveFileId:drive.id,filename:drive.name,mimeType:drive.mimeType,byteSize:Number(drive.size||file.size),caption:String(form.get('caption')||'').slice(0,1000),photographer:String(form.get('photographer')||'').slice(0,200),sourceType:String(form.get('sourceType')||'').slice(0,100),rightsConfirmed:true};
+    const photo={tags,issueId:photoType?'student-photo:'+photoType:TAGGED_ISSUE,articleSubmissionId:'',articleId:null,studentGoogleId:viewer.studentId,driveFileId:drive.id,filename:drive.name,mimeType:drive.mimeType,byteSize:Number(drive.size||file.size),caption:String(form.get('caption')||'').slice(0,1000),photographer:String(form.get('photographer')||'').slice(0,200),sourceType:String(form.get('sourceType')||'').slice(0,100),rightsConfirmed:true};
     return ok(photoForClient(await createPhotoAfterDrive(repo,photo)),env,201);
   }
   throw Object.assign(new Error('API route not found.'), { status: 404, code: 'not_found' });

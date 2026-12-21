@@ -15,11 +15,11 @@ async function student(page){
  await page.goto('/student/');await expect(page.locator('[data-open]')).toBeVisible();return {calls,release:()=>release()};
 }
 test('upload dialog traps focus, restores trigger, locks scroll and prevents Escape while uploading',async({page})=>{
- const state=await student(page),trigger=page.locator('[data-open-upload]').first();await trigger.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog',{name:'사진 제출'});
+ const state=await student(page),trigger=page.locator('[data-open-upload]').first();await trigger.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog',{name:/사진.*올리기/});
  await expect(dialog).toBeVisible();await expect.poll(()=>page.evaluate(()=>document.documentElement.style.overflow)).toBe('hidden');
  await dialog.locator('[data-close-modal]').last().focus();await page.keyboard.press('Tab');await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.activeElement.closest('dialog')?.open)).toBe(true);
  await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();await expect(trigger).toBeFocused();await expect.poll(()=>page.evaluate(()=>document.documentElement.style.overflow)).not.toBe('hidden');
- await trigger.press('Enter');await dialog.locator('[name=files]').setInputFiles({name:'source.png',mimeType:'image/png',buffer:pixel});await dialog.locator('[name=caption]').fill('caption');await dialog.locator('[name=photographer]').fill('photographer');await dialog.locator('[name=copyright]').check();await dialog.getByRole('button',{name:'제출하기'}).click();
+ await trigger.press('Enter');await dialog.locator('[name=files]').setInputFiles({name:'source.png',mimeType:'image/png',buffer:pixel});await dialog.locator('[name=caption]').fill('caption');await dialog.locator('[data-upload-submit]').click();
  await expect(dialog.locator('[data-upload-progress]')).toContainText('1/1');await page.keyboard.press('Escape');await expect(dialog).toBeVisible();state.release();await expect(dialog).not.toBeVisible();
 });
 test('photo gallery requests private thumbnails only and offers explicit original action',async({page})=>{
