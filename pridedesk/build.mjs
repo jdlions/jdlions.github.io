@@ -39,7 +39,7 @@ for (const page of ['login', 'admin', 'student', 'signup']) {
   await writeFile(target, html);
 }
 // Only the public sign-in page is indexable so "PrideDesk" finds the service; workspaces stay private.
-await writeFile(resolve(output, 'robots.txt'), 'User-agent: *\nAllow: /$\nAllow: /login/\nAllow: /assets/\nDisallow: /\n\nSitemap: https://pridesk.vercel.app/sitemap.xml\n');
+await writeFile(resolve(output, 'robots.txt'), 'User-agent: *\nAllow: /$\nAllow: /login/\nAllow: /assets/\nAllow: /sitemap.xml\nDisallow: /\n\nSitemap: https://pridesk.vercel.app/sitemap.xml\n');
 await writeFile(resolve(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://pridesk.vercel.app/login/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url></urlset>\n');
 // Public release metadata contains only immutable commit/asset identifiers.
 // The global HTML/API no-store policy also covers this verification file.
