@@ -31,3 +31,10 @@ export async function kakaoShareNotice(notice,url){
   const Kakao=await loadKakao();
   Kakao.Share.sendDefault(noticeTemplate(notice,url));
 }
+
+export async function kakaoShareReminder({title,due,url}){
+  const Kakao=await loadKakao();
+  const when=due?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date(due)):'';
+  const link={webUrl:url,mobileWebUrl:url};
+  Kakao.Share.sendDefault({objectType:'feed',content:{title:`⏰ ${title}`.slice(0,80),description:`${when?`마감 ${when} · `:''}아직 제출 안 했으면 PrideDesk에서 제출해 주세요`.slice(0,120),imageUrl:IMAGE,imageWidth:1200,imageHeight:630,link},buttons:[{title:'PrideDesk 열기',link}]});
+}
