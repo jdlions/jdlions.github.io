@@ -5,7 +5,7 @@ import { memberDatabase, memberToken } from './member-fixture.js';
 import { SESSION_COOKIE } from '../src/security.js';
 import { normalizeTags, photoTags, tagCounts, photoLibrary } from '../src/photo-tags.js';
 
-const pixel = new Uint8Array([137, 80, 78, 71]);
+const pixel = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13]);
 
 async function fixture(t) {
   const f = memberDatabase();

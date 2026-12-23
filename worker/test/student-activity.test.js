@@ -55,7 +55,7 @@ test('real article submission and category photo handler both record successful 
  const created=await f.send('/api/native/articles','POST',JSON.stringify({articleType:'school',titleKo:'격리 기사',titleEn:'',contentHtml:'<p>격리 원고</p>'}));assert.equal(created.status,201);const article=await created.json();
  assert.equal((await f.send('/api/native/articles/'+article.id+'/submit','POST')).status,200);
  f.env.DRIVE_UPLOAD_FOLDER_ID='fixture-folder';t.mock.method(globalThis,'fetch',async()=>Response.json({id:'fixture-drive-file',name:'fixture.png',mimeType:'image/png',size:'4'}));
- const form=new FormData();form.set('photoType','school');form.set('copyright','true');form.set('file',new File(['test'],'fixture.png',{type:'image/png'}));assert.equal((await f.send('/api/photos/upload','POST',form)).status,201);
+ const form=new FormData();form.set('photoType','school');form.set('copyright','true');form.set('file',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13])],'fixture.png',{type:'image/png'}));assert.equal((await f.send('/api/photos/upload','POST',form)).status,201);
  const events=f.sql.prepare("SELECT type,outcome FROM student_activity_events ORDER BY occurred_at").all();assert.equal(events.length,4);assert.equal(events.filter(r=>r.outcome==='success').length,2);
 });
 test('pre-login assignment recipients are counted without inventing a Google identity',async t=>{

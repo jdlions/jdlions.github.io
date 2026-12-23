@@ -43,6 +43,7 @@ export const editorialFiles = [
   'assets/js/shared/command-palette.js',
   'assets/js/shared/notices.js',
   'assets/js/shared/kakao-share.js',
+  'assets/js/guide.js',
   'assets/js/student/photo-upload.js',
   'assets/js/student/student-app.js',
   'assets/js/auth/auth-service.js',

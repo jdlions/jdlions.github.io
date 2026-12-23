@@ -181,8 +181,6 @@ footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);color:v
 <footer>PrideDesk · The Lion's Pride of Joongdong High School · Website &amp; PrideDesk by Hyunseung Yu</footer>
 </main>
 </div>
-<script>
-document.querySelectorAll('[data-copy]').forEach(box=>{const b=document.createElement('button');b.type='button';b.textContent='복사';b.onclick=async()=>{try{await navigator.clipboard.writeText(box.firstChild.textContent.trim());b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='복사',1600);}catch{b.textContent='직접 선택해서 복사';}};box.append(b);});
-</script>
+<script src="../assets/js/guide.js" defer></script>
 </body>
 </html>

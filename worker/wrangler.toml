@@ -21,3 +21,29 @@ run_worker_first = true
 binding = "DB"
 database_name = "editorial-production"
 database_id = "ad7878f5-4347-441d-835e-37254299dfda"
+
+# Request budgets (src/rate-limit.js). Counted per Cloudflare location.
+# Signed-in members: weighted units per minute (read 1, write 5, upload 20).
+[[ratelimits]]
+name = "API_LIMITER"
+namespace_id = "41001"
+  [ratelimits.simple]
+  limit = 600
+  period = 60
+
+# Sign-in, sign-up and cookie-less API calls per visitor address.
+# Generous because a whole class can share the school network address.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "41002"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+# Public issue archive used by the homepage, per visitor address.
+[[ratelimits]]
+name = "PUBLIC_LIMITER"
+namespace_id = "41003"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
