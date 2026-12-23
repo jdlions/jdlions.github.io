@@ -17,6 +17,7 @@ import { DOCX_MIME, MAX_DOCX_BYTES, parseDocx } from './docx.js';
 import { pridedeskRequest } from './pridedesk-proxy.js';
 import { IssuePublications, publicArchiveResponse } from './issue-publications.js';
 import { listNotices, getNotice, createNotice, updateNotice, deleteNotice, markNoticeRead, noticeReaders, unreadNoticeCount, unreadNoticeSummary, readNoticeJson } from './notices.js';
+import { enforceRateLimit, enforceBodySize, requestCost, clientAddress, assertImageSignature } from './rate-limit.js';
 import { STANDALONE_ISSUES, TAGGED_ISSUE, normalizeTags, photoTags, tagCounts, photoLibrary, editPhotoTags } from './photo-tags.js';
 
 const SESSION_SECONDS = 45 * 60;
@@ -33,7 +34,7 @@ const scopes = [
 ];
 
 function cors() { return {}; }
-function response(data, status, env, headers = {}) { return new Response(data == null ? null : JSON.stringify(data), { status, headers: { ...cors(env), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } }); }
+function response(data, status, env, headers = {}) { return new Response(data == null ? null : JSON.stringify(data), { status, headers: { ...cors(env), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(status===429?{'Retry-After':'60'}:{}), ...headers } }); }
 const ok = (data, env, status = 200, headers) => response(data, status, env, headers);
 const fail = (error, env) => response({ error: { code: error.code || 'internal_error', message: error.status ? error.message : 'Unexpected server error.' } }, error.status || 500, env);
 
@@ -182,7 +183,9 @@ export async function photoContentResponse(photo, token, stream = streamDriveIma
 }
 
 async function routeApi(request, env, pathname) {
+  enforceBodySize(request);
   const viewer = await session(request, env);
+  await enforceRateLimit(env.API_LIMITER,'member:'+(viewer.memberId||viewer.sub),requestCost(request,pathname),'member');
   if(viewer.role==='student')scheduleActivity(env,()=>recordPresence(env.DB,viewer.memberId));
   const type=viewer.role==='student'?submissionType(pathname,request.method):null;
   const id=type?crypto.randomUUID():null,attemptAt=new Date().toISOString();
@@ -332,7 +335,7 @@ async function routeApiWork(request,env,pathname,viewer){
     requireStudent(viewer);const form=await request.formData(),file=form.get('file'),photoType=String(form.get('photoType')||'');
     // Tags replace the old school/feature type and the rights checkbox.
     const tags=normalizeTags(form.get('tags'));
-    validateStudentPhoto(file,photoType);
+    validateStudentPhoto(file,photoType);await assertImageSignature(file);
     if(form.get('articleSubmissionId')||form.get('articleId'))throw Object.assign(new Error('사진 유형만 선택해 주세요.'),{status:400,code:'article_link_not_supported'});
     const drive=await uploadToDrive(file,env.DRIVE_UPLOAD_FOLDER_ID,viewer.accessToken);
     const photo={tags,issueId:photoType?'student-photo:'+photoType:TAGGED_ISSUE,articleSubmissionId:'',articleId:null,studentGoogleId:viewer.studentId,driveFileId:drive.id,filename:drive.name,mimeType:drive.mimeType,byteSize:Number(drive.size||file.size),caption:String(form.get('caption')||'').slice(0,1000),photographer:String(form.get('photographer')||'').slice(0,200),sourceType:String(form.get('sourceType')||'').slice(0,100),rightsConfirmed:true};
@@ -353,7 +356,8 @@ export default {
         const allowed=(request.method==='POST'&&['/api/signup','/auth/logout'].includes(url.pathname))||(request.method==='PUT'&&url.pathname==='/api/admin/signup-code');
         if(!readOnly&&!allowed)throw Object.assign(new Error('이 테스트 환경은 지정 계정의 가입 흐름과 가입 코드 설정만 허용합니다. 업무 데이터 쓰기는 차단됩니다.'),{status:403,code:'preview_read_only'});
       }
-      if (url.pathname === '/api/public/issues') return await publicArchiveResponse(request, env);
+      if (url.pathname === '/api/public/issues') { await enforceRateLimit(env.PUBLIC_LIMITER,'ip:'+clientAddress(request,env),1,'public'); return await publicArchiveResponse(request, env); }
+      if (url.pathname.startsWith('/auth/') || url.pathname === '/api/signup' || (url.pathname.startsWith('/api/') && !cookie(request, SESSION_COOKIE))) await enforceRateLimit(env.AUTH_LIMITER,'ip:'+clientAddress(request,env),1,'auth');
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });
       if (url.pathname === '/auth/login' && request.method === 'GET') return await login(request, env);
       if (url.pathname === '/auth/callback' && request.method === 'GET') return await callback(request, env);

@@ -1,0 +1,2 @@
+// Copy buttons for the usage guide (kept external so the page runs under a strict CSP).
+document.querySelectorAll('[data-copy]').forEach(box=>{const b=document.createElement('button');b.type='button';b.textContent='복사';b.onclick=async()=>{try{await navigator.clipboard.writeText(box.firstChild.textContent.trim());b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='복사',1600);}catch{b.textContent='직접 선택해서 복사';}};box.append(b);});
