@@ -1,5 +1,6 @@
 import { mergeArchive } from '../shared/issue-publication.js';
 import { archiveHtml, coverHtml, summarize } from './archive-view.js';
+import { initReader } from './issue-reader.js';
 
 // New issues published in PrideDesk arrive through this public endpoint and
 // are merged on top of the committed baseline (data/issues.json). Everything
@@ -25,7 +26,7 @@ function render(issues) {
   setText('[data-latest-date]', s.latest.date);
   setText('[data-latest-title]', s.latest.title);
   setText('[data-latest-headline]', `${s.latest.year} ${seasonKo}를`);
-  document.querySelectorAll('[data-latest-link]').forEach(a => { a.href = s.latest.url; });
+  document.querySelectorAll('[data-latest-link]').forEach(a => { a.href = s.latest.url; a.dataset.number = s.latest.number; });
   const slot = document.querySelector('#latest-cover');
   if (slot) slot.innerHTML = coverHtml(s.latest, { latest: true, size: 'lg' });
   document.dispatchEvent(new CustomEvent('archive:rendered'));
@@ -45,3 +46,4 @@ try {
   try { render(mergeArchive(legacy, await read(endpoint))); }
   catch (error) { console.warn('Using committed Archive fallback:', error.message); }
 } catch (error) { console.warn('Using embedded Archive fallback:', error.message); }
+void initReader();
