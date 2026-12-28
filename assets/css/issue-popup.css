@@ -1,0 +1,23 @@
+/* Archive issue window: a roar bends the page and leaves a small Drive viewer */
+.pw-lock { overflow: hidden; } .pw-lock body { padding-right: var(--pw-gap, 0); }
+.pw { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--white); font-family: var(--sans); }
+.pw::backdrop { background: transparent; }
+.pw-dim { position: absolute; inset: 0; background: rgba(0,0,0,.72); opacity: 0; transition: opacity .5s; }
+.pw.is-open .pw-dim { opacity: 1; }
+.pw-win { position: absolute; }
+.pw-win { inset: 0; margin: auto; width: min(1040px, calc(100% - 96px)); height: min(860px, calc(100% - 72px)); border-radius: 18px; overflow: hidden; opacity: 0; pointer-events: none; box-shadow: 0 50px 120px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.12); }
+.pw-win.is-ready { opacity: 1; pointer-events: auto; }
+.pw-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pw-roar { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.pw-bar { position: absolute; inset: 0 0 auto; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 20px; background: #20222f; transform: translateY(-100%); transition: transform .45s var(--ease); cursor: grab; user-select: none; z-index: 1; }
+.is-ready .pw-bar { transform: none; } .is-dragging .pw-bar { cursor: grabbing; } .is-dragging iframe { pointer-events: none; }
+.pw-title { margin-right: auto; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pw-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--light); font: 600 14px var(--sans); text-decoration: none; cursor: pointer; }
+.pw-btn:hover { background: rgba(255,255,255,.1); color: var(--white); } .pw-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+.pw-close { padding: 0; } .pw-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pw-body { position: absolute; inset: 56px 0 0; }
+.pw-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .5s; } .pw-body iframe.is-loaded { opacity: 1; }
+.pw-wait { position: absolute; left: 0; right: 0; bottom: 14px; width: max-content; margin: 0 auto; padding: 8px 16px; border-radius: 10px; background: #171924; font-size: 15px; color: var(--white); opacity: 0; } .is-ready .pw-wait { opacity: 1; transition: opacity .4s .3s; }
+.is-plain .pw-win { transition: opacity .25s, scale .35s var(--ease); } .is-plain .pw-win:not(.is-ready) { scale: .94; }
+@media (max-width: 767px) { .pw-win { width: calc(100% - 24px); height: calc(100% - 96px); } .pw-bar { padding-left: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pw *, .pw-dim { transition: none !important; } }

@@ -45,3 +45,5 @@ try {
   try { render(mergeArchive(legacy, await read(endpoint))); }
   catch (error) { console.warn('Using committed Archive fallback:', error.message); }
 } catch (error) { console.warn('Using embedded Archive fallback:', error.message); }
+// Optional: without the popup module every card still opens its Drive link.
+import('./issue-popup.js').then(m => m.initPopup()).catch(error => console.warn('Issue popup unavailable:', error.message));
