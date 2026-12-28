@@ -107,3 +107,21 @@ for (const failure of ['none', 'api', 'json']) test('public archive preserves al
   await expect(page.locator('.archive-count')).toHaveText(failure === 'none' ? 'No.16 — No.35' : 'No.16 — No.34');
   await expect(page.locator('#archive-list script')).toHaveCount(0);
 });
+
+test('archive card opens the Drive viewer in a popup and closes back to the page', async ({ page, context }) => {
+  await page.route('**/archive-test', route => route.fulfill({ contentType: 'text/html', body: source('index.html') }));
+  await page.route('**/assets/js/public/*.js', route => route.fulfill({ contentType: 'text/javascript', body: source('assets/js/public/' + new URL(route.request().url()).pathname.split('/').pop()) }));
+  await page.route('**/assets/js/shared/issue-publication.js', route => route.fulfill({ contentType: 'text/javascript', body: source('assets/js/shared/issue-publication.js') }));
+  await page.route('**/assets/css/issue-popup.css', route => route.fulfill({ contentType: 'text/css', body: source('assets/css/issue-popup.css') }));
+  await page.route('**/data/issues.json', route => route.fulfill({ json: legacy }));
+  await page.route('**/api/public/issues', route => route.fulfill({ status: 503, json: {} }));
+  await page.route('https://drive.google.com/**', route => route.fulfill({ contentType: 'text/html', body: 'viewer' }));
+  await page.goto('/archive-test');
+  const card = page.locator('.issue[data-number="32"]'), popup = page.locator('dialog.pw'), id = legacy.find(x => x.number === 32).url.match(/\/d\/([\w-]+)/)[1];
+  await card.click();
+  await expect(popup.locator('.pw-win.is-ready')).toBeVisible();
+  await expect(popup.locator('iframe')).toHaveAttribute('src', `https://drive.google.com/file/d/${id}/preview`);
+  await expect(page).toHaveURL(/#issue-32$/); expect(context.pages()).toHaveLength(1);
+  await popup.getByRole('button', { name: '닫기' }).click();
+  await expect(popup).toBeHidden(); await expect(page).not.toHaveURL(/#issue/); await expect(card.locator('.cover')).toBeVisible();
+});

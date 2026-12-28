@@ -1,6 +1,5 @@
 import { mergeArchive } from '../shared/issue-publication.js';
 import { archiveHtml, coverHtml, summarize } from './archive-view.js';
-import { initPopup } from './issue-popup.js';
 
 // New issues published in PrideDesk arrive through this public endpoint and
 // are merged on top of the committed baseline (data/issues.json). Everything
@@ -46,4 +45,5 @@ try {
   try { render(mergeArchive(legacy, await read(endpoint))); }
   catch (error) { console.warn('Using committed Archive fallback:', error.message); }
 } catch (error) { console.warn('Using embedded Archive fallback:', error.message); }
-initPopup();
+// Optional: without the popup module every card still opens its Drive link.
+import('./issue-popup.js').then(m => m.initPopup()).catch(error => console.warn('Issue popup unavailable:', error.message));
