@@ -1,5 +1,5 @@
 import { customSelect, escapeHtml, initCustomSelect, toast } from '../shared/ui.js';
-import { validatePublication } from '../shared/issue-publication.js';
+import { currentEdition, validatePublication } from '../shared/issue-publication.js';
 
 export function createIssuePublishing(service) {
   let pending = false;
@@ -17,12 +17,12 @@ export function createIssuePublishing(service) {
       return;
     }
     if (root.hidden) return;
-    const year = new Date().getFullYear();
-    draft ||= { number: archive.nextNumber, year, season: 'Winter', title: defaultTitle(year, 'Winter'), url: '', publicPdfConfirmed: false };
+    const { year, season } = currentEdition();
+    draft ||= { number: archive.nextNumber, year, season, title: defaultTitle(year, season), url: '', publicPdfConfirmed: false };
     root.innerHTML = `<header class="page-head"><div><p class="eyebrow">PrideDesk · Publication Desk</p><h1>신문 발행</h1><p>새 호수를 공개 홈페이지 아카이브에 추가합니다.</p></div></header>
       <p class="notice" data-publication-success role="status" ${savedMessage ? '' : 'hidden'}>${escapeHtml(savedMessage)}</p>
       <div class="publication-layout"><form class="panel publication-form" data-publication-form>
-        <h2>새 호수 정보</h2><p>최신 호수: No.${archive.nextNumber - 1} · 다음 번호는 직접 조정할 수 있습니다.</p>
+        <h2>새 호수 정보</h2><p>최신 호수: No.${archive.nextNumber - 1} · 다음 번호는 직접 조정할 수 있습니다.</p><p class="publication-help">연도는 나눠 주는 날이 아니라 그 계절이 시작된 해로 적어요. 2026년 겨울에 만들어 2027년 2월에 나눠 줘도 2026 Winter예요. 신문 표지에도 똑같이 적어 주세요.</p>
         <div class="grid form-grid"><label class="field"><span>호수 번호</span><input name="number" type="number" min="1" max="999999" step="1" required value="${draft.number}"></label>
         <label class="field"><span>발행 연도</span><input name="year" type="number" min="1900" max="2100" step="1" required value="${draft.year}"></label>
         <div class="field"><span>계절</span>${customSelect('publication-season', '계절', [['Summer', 'Summer'], ['Winter', 'Winter']], { value: draft.season, inputName: 'season' })}</div></div>
