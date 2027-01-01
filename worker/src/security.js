@@ -112,6 +112,6 @@ export function sanitizeHtml(input = '') {
 export function requireTrustedOrigin(request) {
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) return;
   if (request.headers.get('Origin') !== new URL(request.url).origin || request.headers.get('X-Editorial-CSRF') !== '1') {
-    throw Object.assign(new Error('Request origin or CSRF header rejected.'), { status: 403, code: 'csrf_rejected' });
+    throw Object.assign(new Error('보안 확인에 실패했어요. 새로고침한 뒤 다시 시도해 주세요.'), { status: 403, code: 'csrf_rejected' });
   }
 }

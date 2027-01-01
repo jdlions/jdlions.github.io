@@ -69,115 +69,108 @@ details p{color:var(--light)}
 footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 @media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0;padding-top:20px}nav.toc{position:static;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px}nav.toc img{flex-basis:100%}nav.toc .grp{display:none}nav.toc a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:.82rem}.vs{grid-template-columns:1fr}}
 @media print{body{background:#fff;color:#111}nav.toc{display:none}.wrap{display:block}.rule,.screen,ol.steps>li,details,.vs div{background:#fff;border-color:#ccc}h1 em,.eyebrow,h2 .n,a{color:#7a5c00}.copy button{display:none}}
+.task{margin:18px 0;padding:22px 24px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+ol.steps small b{display:inline}
+.task h3{margin:0;font-size:1.25rem}.task .where{margin:2px 0 14px;color:var(--gold2);font-size:.92rem;font-weight:650}
+.task ol.steps>li{background:rgba(255,255,255,.035)}
+.scroll{overflow-x:auto}td:first-child{min-width:112px}
+h2,.task{scroll-margin-top:20px}
+@media(max-width:600px){.task{padding:18px 16px}th,td{padding:10px 8px}td:first-child{min-width:88px}}
+@media print{.task{background:#fff;border-color:#ccc;break-inside:avoid}details>p{display:block}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav class="toc" aria-label="목차">
   <img src="../assets/images/pridedesk-logo-dark-gold.webp" alt="PrideDesk" width="132" height="28">
-  <span class="grp">시작</span>
+  <span class="grp">처음이라면</span>
   <a href="#rules">꼭 지킬 5가지</a>
-  <a href="#why">왜 PrideDesk인가</a>
-  <span class="grp">운영진</span>
-  <a href="#routine">매일·매주 루틴</a>
-  <a href="#screens">화면별 사용법</a>
-  <a href="#year">1년 운영 달력</a>
+  <a href="#first">첫날 30분</a>
+  <a href="#map">화면 지도</a>
+  <span class="grp">자주 하는 일</span>
+  <a href="#t-today">매일 5분</a>
+  <a href="#t-assign">과제 배부</a>
+  <a href="#t-review">기사 검토</a>
+  <a href="#t-remind">마감 독촉</a>
+  <a href="#t-notice">공지와 카톡</a>
+  <a href="#t-photo">사진 정리</a>
+  <a href="#t-members">부원 관리</a>
+  <span class="grp">신문 만들기</span>
+  <a href="#t-export">원고 내려받기</a>
+  <a href="#t-files">편집 파일</a>
+  <a href="#t-publish">신문 발행</a>
+  <a href="#year">1년 달력</a>
   <span class="grp">부원</span>
-  <a href="#members">부원에게 안내하기</a>
-  <span class="grp">도움</span>
-  <a href="#faq">자주 묻는 질문</a>
-  <a href="#handover">인계 체크리스트</a>
+  <a href="#student">부원 화면</a>
+  <a href="#invite">부원에게 보낼 안내</a>
+  <span class="grp">문제 해결</span>
+  <a href="#faq">증상별 해결</a>
+  <a href="#emergency">비상 상황</a>
+  <span class="grp">인계</span>
+  <a href="#handover">인계 순서</a>
+  <a href="#accounts">계정과 서비스</a>
 </nav>
 <main>
 <header class="hero">
-  <p class="eyebrow">The Lion's Pride · 운영진용</p>
   <h1>영자신문부의 모든 실무는<br><em>PrideDesk에서</em> 합니다.</h1>
-  <p class="lead">과제 배부, 기사 작성·검토, 사진 수집, 공지, 편집 파일, 발행까지 전부 PrideDesk 한 곳에서 처리해요. 카톡 단톡방은 PrideDesk 링크를 공유하는 곳으로만 씁니다. 이 문서는 다음 운영진이 그대로 따라 할 수 있게 만든 사용법이에요.</p>
+  <p class="lead">과제 배부부터 기사 검토, 사진, 공지, 편집 파일, 신문 발행까지 여기서 끝나요. 단톡방은 PrideDesk 링크를 공유하는 곳으로만 써요. 처음 맡은 사람도 이 문서만 보고 따라 할 수 있게 썼어요.</p>
   <a class="cta" href="../login/">PrideDesk 열기 →</a>
 </header>
 
-<h2 id="rules"><span class="n">!</span>꼭 지킬 5가지</h2>
-<div class="rules">
-  <div class="rule"><span class="x">1</span><div><b>사진은 PrideDesk에만 올린다</b><small>톡방에 보낸 사진은 화질이 깎이고, 누가 찍었는지·어느 기사용인지 사라져요. 톡방에 사진이 올라오면 "PrideDesk에 #태그 달아서 다시 올려 주세요"라고 안내해 주세요.</small></div></div>
-  <div class="rule"><span class="x">2</span><div><b>공지는 PrideDesk에 쓰고 카톡으로 '공유'한다</b><small>톡방에 공지를 직접 쓰지 마세요. PrideDesk 공지에 쓰고 '카톡 단톡방에 공유'를 누르면, 누가 읽었는지까지 확인할 수 있어요.</small></div></div>
-  <div class="rule"><span class="x">3</span><div><b>기사는 PrideDesk 편집기에서 쓰고 제출한다</b><small>워드 파일·구글 문서로 따로 받지 않아요. 피드백도 검토 모드에서만 줍니다. 그래야 수정 이력과 마감이 한 곳에 남아요.</small></div></div>
-  <div class="rule"><span class="x">4</span><div><b>편집 파일은 '편집 시작'으로 받고, 끝나면 새 버전을 올린다</b><small>InDesign 파일을 개인 PC나 톡방으로 돌리지 마세요. 두 사람이 동시에 고치면 작업이 사라져요.</small></div></div>
-  <div class="rule"><span class="x">5</span><div><b>모르면 <kbd>Ctrl</kbd> <kbd>K</kbd></b><small>어느 화면에서든 <kbd>Ctrl</kbd>+<kbd>K</kbd>(맥은 <kbd>⌘</kbd>+<kbd>K</kbd>)를 누르고 가고 싶은 곳을 입력하면 바로 이동해요.</small></div></div>
-</div>
+<h2 id="rules">꼭 지킬 5가지</h2>
+<div class="rules"><div class="rule"><span class="x">1</span><div><b>사진은 PrideDesk에만 올린다</b><small>톡방 사진은 화질이 깎이고, 누가 찍었는지와 어느 기사용인지가 사라져요.</small></div></div><div class="rule"><span class="x">2</span><div><b>공지는 PrideDesk에 쓰고 카톡으로 공유한다</b><small>톡방에 직접 쓰면 누가 읽었는지 알 수 없어요. PrideDesk 공지는 안 읽은 사람 이름까지 나와요.</small></div></div><div class="rule"><span class="x">3</span><div><b>기사는 PrideDesk 편집기에서 쓰고 제출한다</b><small>피드백도 검토 화면에서만 줘요. 그래야 수정 이력과 마감이 한곳에 남아요.</small></div></div><div class="rule"><span class="x">4</span><div><b>편집 파일은 ‘편집 시작’으로 받고, 끝나면 새 버전을 올린다</b><small>인디자인 파일을 톡방이나 개인 컴퓨터로 돌리지 마세요. 둘이 동시에 고치면 한쪽 작업이 사라져요.</small></div></div><div class="rule"><span class="x">5</span><div><b>부원 정보와 원고를 밖으로 내보내지 않는다</b><small>명단과 원고를 내려받았다면 다 쓴 뒤 지워 주세요. 관리자 계정은 학교 공용 컴퓨터에서 쓰고 나면 꼭 로그아웃하세요.</small></div></div></div>
+<h2 id="first">첫날 30분</h2>
+<p>새로 운영을 맡았다면 이 순서대로 한 번씩 해 보세요.</p><ol class="steps"><li><b>관리자 공용 계정으로 로그인</b><small>PrideDesk → 학교 Google 계정으로 로그인에서 editor@joongdong.hs.kr을 골라요. 개인 학교 계정으로 들어가면 부원 화면이 나와요.</small></li><li><b>설정 → 인계·점검 열기</b><small>맨 위 ‘현재 상태’에 빨간 점이 있으면 그것부터 해결해요.</small></li><li><b>설정 → 편집자·알림에서 이름 바꾸기</b><small>편집장과 부편집장 이름을 넣어야 편집 파일을 쓸 수 있어요.</small></li><li><b>오늘 화면 둘러보기</b><small>지금 쌓인 일이 순서대로 보여요. 오른쪽 버튼을 누르면 그 일을 하는 화면으로 가요.</small></li><li><b>연습 공지 하나 써 보고 삭제하기</b><small>‘카톡으로 공유’하지 않고 ‘올리기’만 누르면 단톡방에는 안 가요. 다만 부원 화면에는 잠깐 보이니 바로 지워 주세요.</small></li></ol>
+<h2 id="map">화면 지도</h2>
+<p>왼쪽 메뉴는 7개예요. 어디 있는지 모르겠으면 <kbd>Ctrl</kbd>+<kbd>K</kbd>(맥은 <kbd>⌘</kbd>+<kbd>K</kbd>)를 누르고 하고 싶은 일을 입력하세요. 휴대폰에서는 위쪽 돋보기를 누르면 돼요.</p><div class="scroll"><table><thead><tr><th>메뉴</th><th>안에 있는 탭</th><th>여기서 하는 일</th></tr></thead><tbody><tr><td><b>오늘</b></td><td></td><td>오늘 처리할 일 목록, 전체 진행 현황</td></tr><tr><td><b>기사</b></td><td>검토 큐 · 보드 · 과제</td><td>과제 배부, 검토와 피드백, 원고 내려받기</td></tr><tr><td><b>사진</b></td><td>태그 라이브러리 · 학생별 · 휴지통</td><td>태그 정리, 사진 찾기, 복구</td></tr><tr><td><b>부원</b></td><td>부원 현황 · 접속·제출 기록</td><td>명단, 가입 코드, 졸업 기수 정리, 미제출 확인</td></tr><tr><td><b>공지</b></td><td></td><td>공지 쓰기, 카톡 공유, 읽음 확인</td></tr><tr><td><b>편집·발행</b></td><td>편집 파일 · 신문 발행</td><td>인디자인 파일 버전 관리, 홈페이지에 새 호수 공개</td></tr><tr><td><b>설정</b></td><td>편집자·알림 · 새 학년 마법사 · 인계·점검</td><td>작업자 이름, Slack 알림, 3월 준비, 인계</td></tr></tbody></table></div>
+<h2 id="work">자주 하는 일</h2>
 
-<h2 id="why"><span class="n">?</span>왜 PrideDesk인가</h2>
-<p>예전에는 기사 알림, 사진 제출, 마감 독촉이 전부 단톡방에서 손으로 이뤄졌어요. 메시지에 묻히고, 사진은 흩어지고, 누가 뭘 냈는지 아무도 정확히 몰랐죠.</p>
-<div class="vs">
-  <div class="bad"><h4>톡방으로 할 때</h4><ul><li>사진이 메시지에 묻혀서 다시 찾기 힘듦</li><li>누가 공지를 읽었는지 모름</li><li>기사 버전이 파일마다 다름</li><li>운영진이 바뀌면 기록이 다 사라짐</li></ul></div>
-  <div class="good"><h4>PrideDesk로 할 때</h4><ul><li>사진이 #태그별로 정리되고 원본 화질로 Drive에 저장</li><li>공지마다 읽은 사람·안 읽은 사람 확인</li><li>기사·피드백·수정 이력이 한 곳에</li><li>다음 운영진이 그대로 이어받음</li></ul></div>
-</div>
+<section class="task" id="t-today"><h3>매일 5분</h3><p class="where">오늘</p><ol class="steps"><li><b>‘오늘’에서 위에서부터 하나씩 처리</b><small>검토 대기 → 수정 요청 답 기다림 → 마감 미제출 순으로 급한 일이 먼저 나와요.</small></li><li><b>목록이 비면 끝</b><small>비어 있으면 오늘 할 일은 없어요. 아래 숫자 카드는 전체 상황이 궁금할 때만 보세요.</small></li></ol><p><b>확인 중인 기사</b>가 떠 있다면 누군가 열어만 보고 결론을 안 낸 기사예요. 승인이나 수정 요청 중 하나를 꼭 보내 주세요. 학생은 결과가 올 때까지 고칠 수 없어요.</p></section>
 
-<h2 id="routine"><span class="n">↻</span>매일·매주 루틴</h2>
-<h3>매일 (5분)</h3>
-<ol class="steps">
-  <li><b>관리자 화면 '오늘'을 연다</b><small>처리할 일이 순서대로 떠요. 위에서부터 하나씩 처리하면 끝이에요.</small></li>
-  <li><b>검토 대기 기사 → '검토하러 가기'</b><small>검토 모드에서 '승인하고 다음' 또는 '수정 요청 보내고 다음'으로 쭉 넘기면 돼요.</small></li>
-  <li><b>마감 미제출이 있으면 '카톡으로 알리기'</b><small>단톡방을 고르면 마감 카드가 가요. 개인에게 직접 보내도 돼요.</small></li>
-</ol>
-<h3>매주</h3>
-<ol class="steps">
-  <li><b>사진 → '태그 없음' 정리</b><small>태그 없는 사진을 골라 여러 장 선택한 뒤 태그를 한 번에 달아 주세요.</small></li>
-  <li><b>부원 → '7일+ 미접속', '공지 안 읽음' 확인</b><small>이름을 눌러 '카톡으로 연락하기'로 바로 연락해 주세요.</small></li>
-  <li><b>공지 읽음 확인</b><small>공지 화면에서 막대가 짧은 공지는 '아직 안 읽은 사람'을 열어 보세요.</small></li>
-</ol>
+<section class="task" id="t-assign"><h3>과제 만들고 배부하기</h3><p class="where">기사 → 과제 → ＋ 새 과제</p><ol class="steps"><li><b>과제 이름과 마감을 정한다</b><small>이름은 나중에 봐도 알 수 있게 써요. 예: 2027 여름호 1차 원고</small></li><li><b>기사 슬롯을 정한다</b><small>한 학생이 써야 하는 기사 종류예요. 기본은 학교기사 1개와 피처기사 1개예요. ‘＋ 슬롯 추가’로 더 넣고, 슬롯마다 마감을 따로 정할 수 있어요. 글자 수 기준은 과제 전체에 적용돼요.</small></li><li><b>대상 학생을 고른다</b><small>보통은 ‘1·2학년 부원 전체’ 그대로 두면 돼요. 일부만이면 ‘개별 선택’. 졸업 기수와 비활성 부원은 나오지 않아요.</small></li><li><b>‘과제 저장’을 누른다</b><small><b>아직 학생에게는 안 보여요.</b> 저장은 초안이에요.</small></li><li><b>목록에서 ‘배부’를 누른다</b><small>이때부터 부원 홈의 ‘다음 할 일’에 떠요.</small></li><li><b>공지로 한 번 알린다</b><small>종류를 ‘마감’으로 하고 카톡으로 공유하면 놓치는 사람이 줄어요.</small></li></ol><p>원고 수집이 끝나면 ‘종료’를 눌러요. 종료해도 기사는 그대로 남아요. ‘과제만 삭제’도 기사는 보존하지만, 학생이 어떤 과제로 썼는지 헷갈리게 되니 잘못 만든 과제에만 쓰세요.</p></section>
 
-<h2 id="screens"><span class="n">▤</span>화면별 사용법</h2>
-<div class="screen"><h3>오늘 <span class="where">관리자 첫 화면</span></h3><ul><li>오늘 처리할 일 목록: 검토 대기, 마감 미제출, 제출 오류 난 학생, 오래 안 들어온 부원, 편집 파일 작업 중 표시</li><li>오른쪽 위 '공지 쓰기', '과제 배부'로 바로 시작</li><li>아래쪽 숫자 카드와 진행 현황은 전체 그림을 볼 때 참고</li></ul></div>
-<div class="screen"><h3>기사 <span class="where">검토 큐 · 보드 · 과제</span></h3><ul><li><b>보드</b>: 과제를 고르면 학생별 기사가 미작성 → 작성 중 → 검토 대기 → 수정 요청 → 승인 칸으로 보여요.</li><li><b>검토 모드</b>: 보드의 '검토 대기' 카드를 누르면 시작돼요. 왼쪽은 학생 원본(못 고침), 가운데는 편집본(직접 고침), 오른쪽은 피드백이에요. 자주 쓰는 피드백은 버튼으로 넣을 수 있어요.</li><li><b>수정 요청</b>은 학생에게 보이는 피드백을 꼭 써야 보낼 수 있어요. 보내면 학생이 다시 고칠 수 있게 열려요.</li><li><b>과제</b>: '새 과제'에서 기사 슬롯(학교기사·피처 등)과 마감을 정하고 부원에게 배부해요. 배부하면 학생 홈의 '다음 할 일'에 바로 떠요.</li><li><b>검토 큐</b>: 학생별로 모든 기사를 보고 제목으로 검색해요.</li></ul></div>
-<div class="screen"><h3>사진 <span class="where">태그 라이브러리 · 학생별 · 휴지통</span></h3><ul><li>왼쪽 태그를 누르면 그 태그 사진만 보여요. '태그 없음'으로 정리할 사진을 찾으세요.</li><li>사진을 여러 장 체크한 뒤 위쪽 바에서 태그를 달거나 뺄 수 있어요.</li><li>원본·다운로드 링크는 각 사진 카드에 있어요. 휴지통으로 보내도 Drive 원본은 지워지지 않아요.</li></ul></div>
-<div class="screen"><h3>공지 <span class="where">카톡 공유 · 읽음 확인</span></h3><ul><li>종류(공지·마감·사진 요청)를 고르고, 필요하면 마감 시간과 '맨 위에 고정'을 설정해요.</li><li>'올리고 카톡 공유'를 누르면 올리자마자 카톡 공유 창이 떠요. 단톡방을 고르면 PrideDesk로 들어오는 버튼이 달린 카드가 가요.</li><li>공지를 열면 아래에 '아직 안 읽은 사람' 명단이 있어요.</li><li>부원 사이드바에는 안 읽은 공지 개수가 배지로 떠요.</li></ul></div>
-<div class="screen"><h3>부원 <span class="where">부원 현황 · 접속·제출 기록</span></h3><ul><li><b>부원 현황</b>: 한 표에 기수·학번, 활성 여부, 과제 제출(제출/배정), 마지막 접속, 안 읽은 공지가 같이 보여요. 위쪽 버튼으로 '미제출 있음', '7일+ 미접속', '공지 안 읽음'만 골라 볼 수 있어요.</li><li><b>이름 누르기</b>: 기사·제출 기록이 열리고, '카톡으로 연락하기'로 PrideDesk 링크를 그 부원에게 바로 보낼 수 있어요.</li><li>졸업·탈퇴 부원은 '수정'에서 비활성으로 바꿔요(기록은 남아요).</li><li><b>가입 코드</b>: 부원 현황 화면 아래에서 바꿔요. 새 학년마다 바꾸는 걸 권장해요.</li><li><b>접속·제출 기록</b>: 제출 오류 종류, 과제 확인 시각 같은 자세한 기록이 필요할 때만 봐요.</li></ul></div>
-<div class="screen"><h3>편집·발행 <span class="where">편집 파일 · 신문 발행</span></h3><ul><li>위쪽 단계 표시대로 진행해요: ① 기사 승인 → ② 편집 파일 → ③ 호수 등록 → ④ 홈페이지 공개</li><li><b>편집 파일</b>: '편집 시작'을 누르고 받은 최신본만 고치세요. 끝나면 '새 버전 업로드'. 다른 사람이 편집 중이면 기다려야 해요.</li><li><b>신문 발행</b>: 새 호수 정보(번호·계절·PDF·표지)를 등록하면 공개 홈페이지 아카이브에 자동으로 올라가요.</li></ul></div>
-<div class="screen"><h3>설정 <span class="where">편집자·알림 · 새 학년 마법사</span></h3><ul><li>편집 작업자 이름과 Slack 알림을 관리해요.</li><li><b>새 학년 마법사</b>: 3월에 한 번, 졸업생 정리부터 첫 과제 배부까지 순서대로 안내해요. 각 단계 버튼을 누르면 실제 화면으로 이동해요.</li></ul></div>
-<div class="screen"><h3>부원(학생) 화면 <span class="where">홈 · 내 기사 · 사진 · 공지</span></h3><ul><li><b>홈</b>: '다음 할 일' 카드에 지금 써야 할 기사와 마감(D-day)이 떠요. 새 공지와 수정 요청도 홈에 모여요.</li><li><b>기사 쓰기</b>: 자동 저장돼요. 다 쓰면 '선생님께 제출'. 수정 요청이 오면 오른쪽에 피드백이 보여요.</li><li><b>사진 올리기</b>: 사이드바 맨 위 노란 버튼 → 사진 고르기 → #태그 → 올리기. 끝.</li></ul></div>
+<section class="task" id="t-review"><h3>기사 검토하기</h3><p class="where">기사 → 보드 → 검토 대기 카드</p><ol class="steps"><li><b>보드에서 과제를 고르고 ‘검토 대기’ 카드를 연다</b><small>열면 상태가 ‘확인 중’으로 바뀌어요.</small></li><li><b>왼쪽 학생 원본을 읽는다</b><small>원본은 고칠 수 없어요. 다시 제출한 기사는 ‘수정 내용 비교’로 바뀐 부분만 볼 수 있어요.</small></li><li><b>가운데 편집본에서 고친다</b><small>자동으로 저장돼요. 학생 원본은 그대로 남아요.</small></li><li><b>학생에게 보일 피드백을 쓴다</b><small>자주 쓰는 피드백은 버튼으로 넣을 수 있어요. ‘운영진 내부 메모’는 학생에게 보이지 않아요.</small></li><li><b>결론을 낸다</b><small>‘승인하고 다음’ 또는 ‘수정 요청 보내고 다음’을 누르면 다음 기사로 넘어가요. 수정 요청은 피드백을 써야 보낼 수 있어요.</small></li></ol><div class="scroll"><table><thead><tr><th>상태</th><th>뜻</th><th>학생이 고칠 수 있나</th></tr></thead><tbody><tr><td>작성 중</td><td>아직 제출 전</td><td>예</td></tr><tr><td>제출됨 · 확인 중</td><td>편집부가 볼 차례</td><td>아니요</td></tr><tr><td>수정 요청</td><td>피드백을 보고 다시 제출할 차례</td><td>예</td></tr><tr><td>보류</td><td>이번 호에 넣을지 미정</td><td>아니요</td></tr><tr><td>승인 · 발행 예정</td><td>원고 확정</td><td>아니요</td></tr></tbody></table></div><div class="callout"><b>‘다른 사람이 먼저 고쳤어요’가 뜨면</b><br>관리자 계정을 같이 쓰는 다른 운영진이 그 사이에 같은 기사를 저장한 거예요. 내가 쓴 부분을 복사해 두고 ‘최신 내용 불러오기’를 누른 다음 합치세요. ‘내 내용으로 저장’은 상대가 고친 것을 덮어써요.</div></section>
 
-<h2 id="year"><span class="n">◷</span>1년 운영 달력</h2>
-<table>
-  <thead><tr><th>시기</th><th>할 일</th><th>어디서</th></tr></thead>
-  <tbody>
-    <tr><td><b>3월 초</b></td><td>새 학년 마법사: 졸업생 비활성화, 가입 코드 변경, 신입 가입 링크 공유, 운영진 인계</td><td>설정 → 새 학년 마법사</td></tr>
-    <tr><td><b>호수 시작</b></td><td>편집 파일 프로젝트 만들기, 과제 만들고 배부</td><td>편집·발행 / 기사 → 과제</td></tr>
-    <tr><td><b>작성 기간</b></td><td>매일 '오늘' 확인, 검토 모드로 피드백, 미제출 카톡 알림, 사진 요청 공지</td><td>오늘 / 기사 / 공지</td></tr>
-    <tr><td><b>마감 후</b></td><td>승인된 기사로 편집, 사진 태그로 골라 쓰기</td><td>편집·발행 / 사진</td></tr>
-    <tr><td><b>발행</b></td><td>호수 등록 → 홈페이지 아카이브 자동 공개, 단톡방에 발행 공지</td><td>편집·발행 → 신문 발행 / 공지</td></tr>
-  </tbody>
-</table>
+<section class="task" id="t-remind"><h3>마감 안 지킨 부원 챙기기</h3><p class="where">부원 → 부원 현황 → 미제출 있음</p><ol class="steps"><li><b>‘미제출 있음’을 누른다</b><small>안 낸 부원만 남아요. ‘7일+ 미접속’과 ‘공지 안 읽음’도 같은 방식이에요.</small></li><li><b>이름을 누르고 ‘카톡으로 연락하기’</b><small>PrideDesk로 들어오는 버튼이 달린 메시지를 그 부원에게 보낼 수 있어요.</small></li><li><b>여러 명이면 오늘 → 마감 미제출 → 카톡으로 알리기</b><small>단톡방을 고르면 마감 카드가 가요.</small></li></ol></section>
 
-<h2 id="members"><span class="n">☺</span>부원에게 안내하기</h2>
-<p>신입 부원이 들어오면 아래 메시지를 단톡방에 그대로 보내세요. 가입 코드는 따로 알려 주세요.</p>
-<div class="copy" data-copy>[The Lion's Pride] PrideDesk 사용 안내 🦁
-앞으로 기사 작성, 사진 제출, 공지 확인은 전부 PrideDesk에서 해요.
+<section class="task" id="t-notice"><h3>공지 쓰고 카톡으로 공유하기</h3><p class="where">공지 → ＋ 공지 쓰기</p><ol class="steps"><li><b>종류를 고른다</b><small>공지, 마감, 사진 요청 중 하나예요.</small></li><li><b>제목만 봐도 할 일이 보이게 쓴다</b><small>나쁜 예: 사진 관련 안내. 좋은 예: 체육대회 사진은 금요일까지 올려 주세요.</small></li><li><b>마감이 있으면 시간을 넣는다</b><small>중요한 공지는 ‘맨 위에 고정’을 켜요.</small></li><li><b>‘올리고 카톡 공유’를 누른다</b><small>카톡 창에서 영자신문부 단톡방을 골라요.</small></li><li><b>다음 날 읽음을 확인한다</b><small>공지를 열면 아래에 ‘아직 안 읽은 사람’ 이름이 나와요.</small></li></ol><p>카톡 창이 안 뜨는 기기에서는 내용과 링크가 복사돼요. 단톡방에 붙여 넣으면 돼요.</p></section>
+
+<section class="task" id="t-photo"><h3>사진 찾고 정리하기</h3><p class="where">사진 → 태그 라이브러리</p><ol class="steps"><li><b>왼쪽 태그를 누른다</b><small>그 태그가 달린 사진만 보여요. 설명, 파일 이름, 학생 이름으로도 찾을 수 있어요.</small></li><li><b>‘태그 없음’을 주 1회 비운다</b><small>사진을 여러 장 체크하고 위쪽 막대에서 ‘태그 달기’를 눌러요.</small></li><li><b>쓸 사진은 카드에서 원본을 받는다</b><small>화질이 줄지 않은 원본이에요.</small></li></ol><p>휴지통으로 보내도 구글 드라이브 원본은 지워지지 않고, 휴지통 탭에서 복구할 수 있어요. 태그는 ‘체육대회’, ‘표지후보’처럼 짧고 똑같이 쓰는 게 나중에 찾기 쉬워요.</p></section>
+
+<section class="task" id="t-members"><h3>부원 관리하기</h3><p class="where">부원 → 부원 현황</p><div class="scroll"><table><thead><tr><th>하고 싶은 일</th><th>방법</th></tr></thead><tbody><tr><td>신입 부원 받기</td><td>가입 링크(pridesk.vercel.app/signup/)와 가입 코드를 알려 줘요. 직접 넣으려면 오른쪽 위 ‘회원 등록’</td></tr><tr><td>가입 코드 바꾸기</td><td>맨 아래 ‘학생 공통 가입 코드 설정’ → 코드 변경하기. 12자 이상이어야 해요</td></tr><tr><td>졸업 기수 내보내기</td><td>맨 아래 ‘졸업 기수 정리’ → 기수 옆 ‘비활성으로 바꾸기’. 기록은 남고 로그인만 막혀요</td></tr><tr><td>한 명만 내보내기</td><td>이름 옆 ‘수정’ → 회원 상태를 비활성으로</td></tr><tr><td>학번·기수 고치기</td><td>학번은 새 학년에 학생이 로그인하면 자동으로 바뀌어요. 틀렸을 때만 ‘수정’으로 고쳐요</td></tr><tr><td>명단 파일로 받기</td><td>오른쪽 위 ‘명단 내려받기 (엑셀)’. 화면에서 고른 조건 그대로 나와요</td></tr><tr><td>관리자 추가하기</td><td>회원 등록 → 역할 ‘관리자’. 모든 기능을 쓸 수 있으니 지도교사처럼 꼭 필요한 사람만</td></tr></tbody></table></div><div class="callout red"><b>‘영구 삭제’ 대신 비활성을 쓰세요.</b><br>영구 삭제는 되돌릴 수 없어요. 잘못 가입한 계정처럼 기록이 아예 없는 경우에만 쓰세요.</div></section>
+
+<h2 id="make">신문 만들기</h2>
+<p>순서는 기사 승인 → 원고 내려받기 → 편집 파일 작업 → 신문 발행이에요.</p>
+<section class="task" id="t-export"><h3>승인된 원고 한 번에 받기</h3><p class="where">기사 → 보드 → 원고 내려받기 (Word)</p><ol class="steps"><li><b>보드에서 과제를 고른다</b><small>과제 하나에 들어 있는 기사가 한꺼번에 나와요.</small></li><li><b>범위를 고른다</b><small>신문에 넣을 원고는 ‘승인된 기사만’, 학기 말 백업은 ‘쓰고 있는 기사까지 전부’예요.</small></li><li><b>ZIP을 풀어서 쓴다</b><small>기사마다 워드 파일 하나, 그리고 ‘기사 목록.csv’가 들어 있어요. 운영진이 고친 편집본이 있으면 편집본이 들어가요.</small></li></ol><p>워드 파일에는 ‘기사 제목’, ‘기사 글쓴이’, ‘기사 본문’ 스타일이 들어 있어요. 인디자인에서 파일 → 가져오기로 넣을 때 이 스타일을 신문 단락 스타일에 연결해 두면 다음부터 서식이 자동으로 맞아요.</p></section>
+
+<section class="task" id="t-files"><h3>편집 파일 주고받기</h3><p class="where">편집·발행 → 편집 파일</p><ol class="steps"><li><b>‘현재 작업자’에서 내 이름을 고른다</b><small>이름이 없으면 설정 → 편집자·알림에서 먼저 넣어요.</small></li><li><b>편집 프로젝트를 고른다</b><small>호수마다 하나예요. 새 호수라면 ‘새 편집 프로젝트’에서 연도와 계절을 정하고 만들어요.</small></li><li><b>‘편집 시작’을 누르고 최신본을 받는다</b><small>이제 다른 사람은 편집할 수 없어요.</small></li><li><b>작업이 끝나면 ‘새 버전 업로드’</b><small>무엇을 고쳤는지 한 줄 적어요. 큰 파일은 중간에 끊겨도 이어서 올릴 수 있어요.</small></li><li><b>안 고치기로 했으면 ‘편집 취소’</b><small>그래야 다른 사람이 시작할 수 있어요.</small></li></ol><div class="callout"><b>다른 사람이 편집 중에 멈춰 있다면</b><br>먼저 연락해서 작업한 파일이 있는지 물어보세요. 연락이 안 될 때만 ‘강제 종료’를 쓰세요. 강제 종료를 해도 이미 올라간 버전은 안전하지만, 그 사람 컴퓨터에만 있는 작업은 합쳐지지 않아요.</div></section>
+
+<section class="task" id="t-publish"><h3>신문을 홈페이지에 공개하기</h3><p class="where">편집·발행 → 신문 발행</p><ol class="steps"><li><b>완성된 PDF를 구글 드라이브에 올린다</b><small>공유를 ‘링크가 있는 모든 사용자 · 뷰어’로 바꾸고 링크를 복사해요.</small></li><li><b>로그아웃한 브라우저에서 링크를 열어 본다</b><small>시크릿 창이면 돼요. 열리지 않으면 홈페이지에서도 안 보여요.</small></li><li><b>호수 번호, 연도, 계절, 제목, PDF 링크를 넣는다</b><small>번호는 다음 번호가 자동으로 들어가요.</small></li><li><b>미리보기를 확인하고 ‘발행’</b><small>홈페이지 아카이브와 첫 화면 최신호가 자동으로 바뀌어요. 코드를 고칠 필요가 없어요.</small></li><li><b>단톡방과 인스타그램에 알린다</b><small>홈페이지 주소는 jdlions.github.io예요.</small></li></ol></section>
+
+<h2 id="year">1년 달력</h2>
+<div class="scroll"><table><thead><tr><th>시기</th><th>할 일</th><th>어디서</th></tr></thead><tbody><tr><td><b>2월</b></td><td>다음 운영진 정하고 인계 시작, 원고 백업 받기</td><td>설정 → 인계·점검</td></tr><tr><td><b>3월 첫 주</b></td><td>졸업 기수 정리, 가입 코드 변경, 신입 가입, 사진 업로드 확인</td><td>설정 → 새 학년 마법사</td></tr><tr><td><b>3~4월</b></td><td>여름호 편집 프로젝트 만들기, 과제 배부</td><td>편집 파일 / 과제</td></tr><tr><td><b>5~6월</b></td><td>검토와 피드백, 학교 행사 사진 모으기</td><td>보드 / 사진</td></tr><tr><td><b>7월</b></td><td>여름호 편집, PDF 발행</td><td>편집·발행</td></tr><tr><td><b>9~10월</b></td><td>겨울호 과제 배부</td><td>과제</td></tr><tr><td><b>11~12월</b></td><td>검토, 편집</td><td>보드 / 편집 파일</td></tr><tr><td><b>1월</b></td><td>겨울호 발행, 끝난 과제 종료</td><td>신문 발행 / 과제</td></tr></tbody></table></div><p>학년은 3월 1일에 자동으로 넘어가요. 그날부터 졸업 기수는 새 과제 대상에서 빠지지만, 로그인은 계속 되니 ‘졸업 기수 정리’를 꼭 해 주세요.</p>
+<h2 id="student">부원 화면은 이렇게 보여요</h2>
+<p>부원이 물어보면 여기를 보고 답해 주세요.</p><div class="scroll"><table><thead><tr><th>메뉴</th><th>하는 일</th></tr></thead><tbody><tr><td><b>홈</b></td><td>‘다음 할 일’에 지금 쓸 기사와 남은 날짜가 떠요. 새 공지와 수정 요청도 모여 있어요</td></tr><tr><td><b>내 기사</b></td><td>기사 쓰기. 자동 저장되고, 워드 파일 내용을 ‘파일 가져오기’로 불러올 수도 있어요. 다 쓰면 ‘제출하기’</td></tr><tr><td><b>사진 올리기</b></td><td>사진 고르기 → 태그 달기 → 올리기. 여러 장을 한 번에 올려요. JPG·PNG·WebP, 장당 15MB까지</td></tr><tr><td><b>공지</b></td><td>안 읽은 공지가 있으면 숫자가 떠요</td></tr></tbody></table></div><p><b>로그인은 45분 뒤에 끝나요.</b> 쓰다가 끊겨도 내용은 그 기기에 남아 있어요. 화면 아래 ‘다시 로그인’을 누르고 같은 기사를 열면 ‘되살리기’가 나와요. 다른 기기에서는 안 보이니 꼭 같은 기기로 다시 들어와야 해요.</p>
+<h2 id="invite">부원에게 보낼 안내</h2>
+<p>신입 부원이 들어오면 그대로 복사해서 보내세요. 가입 코드는 따로 알려 주세요.</p><div class="copy" data-copy>[The Lion's Pride] PrideDesk 사용 안내
+기사 작성, 사진 제출, 공지 확인은 전부 PrideDesk에서 해요.
 
 1) 가입: https://pridesk.vercel.app/signup/ (학교 Google 계정 + 가입 코드)
-2) 기사: 홈의 '다음 할 일' → 이어 쓰기 → 다 쓰면 '선생님께 제출'
-3) 사진: 왼쪽 위 노란 '사진 올리기' → 사진 고르고 #태그 달기 (톡방에 보내지 마세요!)
+2) 기사: 홈의 '다음 할 일' → 이어서 쓰기 → 다 쓰면 '제출하기'
+3) 사진: '사진 올리기' → 사진 고르고 #태그 달기 (톡방에 보내지 마세요!)
 4) 공지: 메뉴의 '공지'에 숫자가 뜨면 꼭 확인
 
 모르는 건 운영진에게 물어보세요!</div>
-<div class="callout"><b>톡방에 사진이 올라오면?</b> "고마워요! PrideDesk 사진 메뉴에 #태그 달아서 다시 올려 주세요 🙏"라고 짧게 안내해 주세요. 운영진이 대신 올려주기 시작하면 다시 톡방으로 돌아가요.</div>
-
-<h2 id="faq"><span class="n">?</span>자주 묻는 질문</h2>
-<details><summary>카톡 공유 버튼을 눌렀는데 아무것도 안 떠요</summary><p>카카오 개발자 콘솔의 앱 설정에 <b>https://pridesk.vercel.app</b> 도메인이 등록돼 있어야 해요. 등록이 안 됐거나 카톡이 없는 기기에서는 대신 공지 내용이 복사되니, 단톡방에 붙여 넣으면 돼요.</p></details>
-<details><summary>학생이 로그인이 안 된대요</summary><p>학교 Google 계정(@joongdong.hs.kr)으로 로그인했는지 확인하세요. 처음이라면 가입 링크와 가입 코드가 필요해요. 부원 명단에서 해당 학생이 비활성으로 되어 있지 않은지도 보세요.</p></details>
-<details><summary>학생이 제출을 잘못했어요 / 다시 고치고 싶대요</summary><p>검토 모드에서 피드백을 쓰고 '수정 요청 보내고 다음'을 누르면 학생이 다시 고칠 수 있게 열려요.</p></details>
-<details><summary>사진을 실수로 지웠어요</summary><p>사진 → 휴지통에서 복구할 수 있어요. 휴지통으로 보내도 Drive 원본은 지워지지 않아요.</p></details>
-<details><summary>편집 파일이 '다른 사람이 편집 중'이래요</summary><p>편집 중인 사람이 새 버전을 올리거나 편집을 끝내야 받을 수 있어요. 오래 방치됐다면 그 사람에게 먼저 연락하세요. 동시에 고치면 한쪽 작업이 사라져요.</p></details>
-<details><summary>새 학년이 됐는데 뭐부터 하죠?</summary><p>설정 → 새 학년 마법사를 열고 위에서부터 차례대로 하세요.</p></details>
-
-<h2 id="handover"><span class="n">⇄</span>인계 체크리스트</h2>
-<ol class="steps">
-  <li><b>관리자 공용 계정(editor@joongdong.hs.kr) 비밀번호 변경 후 직접 전달</b><small>메신저에 비밀번호를 남기지 말고 만나서 전해 주세요.</small></li>
-  <li><b>편집 작업자 이름 교체</b><small>설정 → 편집자·알림</small></li>
-  <li><b>카카오 개발자 앱·Google Search Console 권한 이전</b><small>카톡 공유와 검색 노출을 관리하는 계정이에요.</small></li>
-  <li><b>이 가이드 링크 공유</b><small>https://pridesk.vercel.app/guide/</small></li>
-  <li><b>새 학년 마법사 같이 한 번 해 보기</b><small>직접 해 보는 게 제일 빨라요.</small></li>
-</ol>
-
+<p>톡방에 사진이 올라왔을 때 보내는 답장이에요.</p>
+<div class="copy" data-copy>사진 고마워요! 원본 화질로 보관해야 해서 PrideDesk '사진 올리기'에 #태그 달아서 한 번만 다시 올려 주세요.</div>
+<h2 id="faq">증상별 해결</h2>
+<h3>로그인·가입</h3><details><summary>부원이 로그인이 안 된대요</summary><p>순서대로 확인하세요. ① 학교 Google 계정(@joongdong.hs.kr)으로 눌렀는지 ② 처음이면 가입 링크에서 가입 코드를 넣었는지 ③ 부원 현황에서 상태가 ‘비활성’이 아닌지 ④ 카톡 안에서 링크를 열었다면 크롬이나 사파리로 다시 열었는지.</p></details><details><summary>가입 코드가 틀렸대요</summary><p>부원 현황 맨 아래에서 지금 코드를 볼 수 있어요. 대소문자와 띄어쓰기까지 똑같아야 해요. ‘학생 셀프 가입 허용’이 켜져 있는지도 보세요.</p></details><details><summary>여러 번 시도했더니 잠시 뒤에 하라고 나와요</summary><p>짧은 시간에 너무 많이 시도하면 잠깐 막혀요. 1분쯤 기다렸다가 다시 하세요.</p></details><details><summary>관리자 계정인데 부원 화면이 나와요</summary><p>개인 학교 계정으로 들어간 거예요. 로그아웃하고 editor@joongdong.hs.kr을 골라 다시 로그인하세요.</p></details><h3>기사</h3><details><summary>쓰던 글이 사라졌대요</summary><p>같은 기기에서 그 기사를 다시 열면 ‘저장되지 않은 내용이 있어요’가 떠요. ‘되살리기’를 누르세요. 14일 동안 보관돼요. 그래도 없으면 기사 오른쪽 ‘변경 이력’에서 제출했던 내용을 확인하세요.</p></details><details><summary>제출한 기사를 다시 고치고 싶대요</summary><p>검토 화면에서 피드백을 한 줄 쓰고 ‘수정 요청 보내고 다음’을 누르면 학생이 다시 고칠 수 있어요.</p></details><details><summary>과제를 만들었는데 부원에게 안 보여요</summary><p>‘과제 저장’만 하고 ‘배부’를 안 눌렀을 가능성이 커요. 배부했는데도 안 보이면 대상 학생에 들어 있는지, 계정이 활성인지 보세요.</p></details><details><summary>‘보드’에 기사가 안 보여요</summary><p>위쪽에서 다른 과제를 고르고 있는지 확인하세요. 과제 없이 쓴 자유 기사는 ‘검토 큐’에서 봐요.</p></details><h3>사진·파일·공지</h3><details><summary>사진을 올리면 권한이 없다고 나와요</summary><p>사진은 올리는 학생 본인 계정으로 구글 드라이브에 저장돼요. 그래서 사진 폴더 공유에 그 학생이 ‘편집자’로 들어 있어야 해요. 새 학년 마법사의 ‘사진 폴더 열기’에서 공유에 추가해 주세요. 신입 부원에게 제일 많이 생기는 문제예요.</p></details><details><summary>사진이 안 올라가요</summary><p>JPG, PNG, WebP만 되고 한 장에 15MB까지예요. 아이폰 HEIC 사진은 카메라 설정 → 포맷 → ‘높은 호환성’으로 바꾸거나 JPG로 저장해서 올리세요.</p></details><details><summary>카톡 공유를 눌러도 창이 안 떠요</summary><p>카톡이 없는 기기이거나 팝업이 막힌 경우예요. 내용이 복사됐으니 단톡방에 붙여 넣으세요. 모든 기기에서 안 되면 Kakao Developers의 제품 링크 관리에 https://pridesk.vercel.app이 등록돼 있는지 확인하세요.</p></details><details><summary>편집 파일이 다른 사람이 편집 중이래요</summary><p>그 사람이 새 버전을 올리거나 편집을 취소해야 해요. 연락이 안 될 때만 ‘강제 종료’를 쓰세요.</p></details><details><summary>발행했는데 홈페이지에서 신문이 안 열려요</summary><p>PDF 공유 설정이 ‘링크가 있는 모든 사용자’인지 확인하세요. 홈페이지를 새로고침해도 새 호수가 안 보이면 1~2분 뒤에 다시 보세요.</p></details>
+<h2 id="emergency">비상 상황</h2>
+<div class="scroll"><table><thead><tr><th>상황</th><th>먼저 할 일</th></tr></thead><tbody><tr><td>관리자 계정에 못 들어가요</td><td>학교 Google 관리자(정보 담당 선생님)에게 editor@joongdong.hs.kr 비밀번호 초기화를 부탁해요. 지도교사가 두 번째 관리자로 등록돼 있으면 그 계정으로 계속 운영할 수 있어요</td></tr><tr><td>가입 코드가 새어 나갔어요</td><td>부원 현황에서 바로 새 코드로 바꿔요. 모르는 가입자가 있으면 비활성으로 바꿔요</td></tr><tr><td>관리자 비밀번호가 새어 나갔어요</td><td>비밀번호를 바꾸고 2단계 인증을 확인해요. Google 계정 보안 화면에서 모르는 기기를 로그아웃시켜요</td></tr><tr><td>PrideDesk가 아예 안 열려요</td><td>vercel-status.com과 cloudflarestatus.com에서 장애인지 먼저 봐요. 최근에 코드를 고쳤다면 저장소 README의 ‘되돌리기’를 따라요</td></tr><tr><td>기사나 부원 기록이 이상하게 바뀌었어요</td><td>더 고치지 말고 멈춰요. 데이터베이스는 며칠 전 시점으로 되돌릴 수 있어서, 시각을 적어 두고 README의 ‘데이터 복구’를 봐요</td></tr></tbody></table></div>
+<h2 id="handover">인계 순서</h2>
+<p>PrideDesk 안에 똑같은 체크리스트가 있어요. <b>설정 → 인계·점검</b>에서 하나씩 체크하면 다음 사람도 어디까지 됐는지 볼 수 있어요.</p><ol class="steps"><li><b>2월: 다음 운영진과 만나서 같이 눌러 보기</b><small>공지, 과제, 검토, 원고 내려받기, 편집 파일을 한 번씩 직접 해 보게 해 주세요. 한 시간이면 충분해요.</small></li><li><b>관리자 공용 계정 넘기기</b><small>만나서 비밀번호를 새로 정하고 2단계 인증 기기를 다음 편집장 휴대폰으로 바꿔요. 비밀번호를 메신저로 보내지 마세요.</small></li><li><b>지도교사를 두 번째 관리자로 등록</b><small>지금처럼 관리자 계정이 하나면 잠겼을 때 아무도 못 들어가요.</small></li><li><b>서비스마다 다음 담당자를 초대하기</b><small>아래 표의 서비스예요. <b>새 담당자가 들어온 걸 확인한 다음에</b> 기존 담당자가 나가요.</small></li><li><b>드라이브 폴더 소유자 확인</b><small>졸업하면 학교 계정이 없어질 수 있어요. 사진 폴더와 편집 파일 폴더를 공용 계정이 소유하게 바꿔요.</small></li><li><b>자동 배포 열쇠 새로 만들기</b><small>GitHub에 저장된 Cloudflare·Vercel 토큰은 만든 사람 계정에 묶여 있어요. 그 사람이 나가면 코드를 고쳐도 반영이 안 돼요. 방법은 README에 있어요.</small></li><li><b>3월: 새 학년 마법사 진행</b><small>다음 운영진이 직접 해요.</small></li></ol>
+<h2 id="accounts">계정과 서비스</h2>
+<div class="scroll"><table><thead><tr><th>서비스</th><th>무엇에 쓰나</th><th>없어지면</th></tr></thead><tbody><tr><td><b>editor@joongdong.hs.kr</b></td><td>PrideDesk 관리자, 문의 메일</td><td>관리 화면에 못 들어가요</td></tr><tr><td><b>Cloudflare</b></td><td>서버와 데이터베이스. 기사와 부원 정보 전부</td><td>PrideDesk가 멈추고 데이터를 잃어요</td></tr><tr><td><b>Vercel</b></td><td>PrideDesk 화면(pridesk.vercel.app)</td><td>접속이 안 돼요</td></tr><tr><td><b>GitHub jdlions</b></td><td>홈페이지(jdlions.github.io)와 모든 코드</td><td>홈페이지가 내려가고 고칠 수 없어요</td></tr><tr><td><b>Google Cloud</b></td><td>학교 Google 로그인</td><td>아무도 로그인하지 못해요</td></tr><tr><td><b>Google Drive</b></td><td>사진 원본, 편집 파일, 신문 PDF</td><td>사진과 신문이 안 열려요</td></tr><tr><td><b>Kakao Developers</b></td><td>카톡 공유 카드</td><td>공유 대신 복사만 돼요</td></tr><tr><td><b>Search Console</b></td><td>구글 검색 노출</td><td>검색 관리만 못 해요</td></tr><tr><td><b>Slack</b></td><td>편집 파일 알림 (선택)</td><td>알림만 안 와요</td></tr></tbody></table></div><p>코드를 고쳐야 할 때는 <a href="https://github.com/jdlions/jdlions.github.io#readme">저장소 README</a>를 보세요. 평소 운영에는 코드를 볼 일이 없어요.</p>
 <footer>PrideDesk · The Lion's Pride of Joongdong High School · Website &amp; PrideDesk by Hyunseung Yu</footer>
 </main>
 </div>

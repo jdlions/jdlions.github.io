@@ -17,6 +17,7 @@ import { DOCX_MIME, MAX_DOCX_BYTES, parseDocx } from './docx.js';
 import { pridedeskRequest } from './pridedesk-proxy.js';
 import { IssuePublications, publicArchiveResponse } from './issue-publications.js';
 import { listNotices, getNotice, createNotice, updateNotice, deleteNotice, markNoticeRead, noticeReaders, unreadNoticeCount, unreadNoticeSummary, readNoticeJson } from './notices.js';
+import {operationsOverview,setOperationCheck} from './operations.js';
 import { enforceRateLimit, enforceBodySize, requestCost, clientAddress, assertImageSignature } from './rate-limit.js';
 import { STANDALONE_ISSUES, TAGGED_ISSUE, normalizeTags, photoTags, tagCounts, photoLibrary, editPhotoTags } from './photo-tags.js';
 
@@ -25,7 +26,7 @@ const allowedPhotoTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 export function validateStudentPhoto(file, photoType) {
   // photoType is optional now: new uploads use tags instead of a school/feature type.
   if (photoType && !['school','feature'].includes(photoType)) throw Object.assign(new Error('피처 또는 학교 유형을 선택해 주세요.'), {status:400,code:'invalid_photo_type'});
-  if (!(file instanceof File) || !allowedPhotoTypes.has(file.type) || !file.size || file.size > 15 * 1024 * 1024 || file.name.length>255 || /[\x00-\x1f\x7f\/\\]/.test(file.name)) throw Object.assign(new Error('Upload a JPEG, PNG, or WebP file no larger than 15 MB.'), { status: 400, code: 'invalid_photo' });
+  if (!(file instanceof File) || !allowedPhotoTypes.has(file.type) || !file.size || file.size > 15 * 1024 * 1024 || file.name.length>255 || /[\x00-\x1f\x7f\/\\]/.test(file.name)) throw Object.assign(new Error('15MB 이하의 JPEG, PNG, WebP 사진만 올릴 수 있어요.'), { status: 400, code: 'invalid_photo' });
 }
 const standalonePhoto=photo=>!photo.article_id&&STANDALONE_ISSUES.includes(photo.issue_id);
 const scopes = [
@@ -50,28 +51,28 @@ async function session(request, env) {
   return new Members(env.DB).authenticate(value);
 }
 
-const requireAdmin = value => { if (value.role !== 'admin') throw Object.assign(new Error('Teacher access required.'), { status: 403, code: 'admin_required' }); };
-const requireStudent = value => { if (value.role !== 'student') throw Object.assign(new Error('Student access required.'), { status: 403, code: 'student_required' }); };
+const requireAdmin = value => { if (value.role !== 'admin') throw Object.assign(new Error('운영진만 할 수 있는 작업이에요.'), { status: 403, code: 'admin_required' }); };
+const requireStudent = value => { if (value.role !== 'student') throw Object.assign(new Error('부원 계정으로만 할 수 있는 작업이에요.'), { status: 403, code: 'student_required' }); };
 const nativeStatuses = new Set(['draft','submitted','reviewing','revision_requested','hold','approved','scheduled']);
 const editableByStudent = article => article.status === 'draft' || article.status === 'revision_requested';
 const cleanTitle = value => String(value || '').trim().slice(0, 300);
 export function validateNativeDraft(input) {
   const articleType=String(input.articleType||'').trim().slice(0,80),titleKo=cleanTitle(input.titleKo),titleEn=cleanTitle(input.titleEn),contentHtml=sanitizeHtml(input.contentHtml||'').slice(0,300000);
-  if(!articleType||(!titleKo&&!titleEn))throw Object.assign(new Error('Article type and at least one title are required.'),{status:400,code:'invalid_article'});
+  if(!articleType||(!titleKo&&!titleEn))throw Object.assign(new Error('기사 유형과 제목을 하나 이상 입력해 주세요.'),{status:400,code:'invalid_article'});
   return {articleType,titleKo,titleEn,contentHtml,issueId:String(input.issueId||'').slice(0,100)||null};
 }
 export function canViewNativeArticle(article,viewer){return viewer.role==='admin'||(viewer.role==='student'&&article.studentId===viewer.studentId);}
-const isoOrNull=value=>{if(!value)return null;const date=new Date(value);if(Number.isNaN(date.valueOf()))throw Object.assign(new Error('Invalid assignment date.'),{status:400,code:'invalid_assignment'});return date.toISOString();};
+const isoOrNull=value=>{if(!value)return null;const date=new Date(value);if(Number.isNaN(date.valueOf()))throw Object.assign(new Error('날짜를 확인해 주세요.'),{status:400,code:'invalid_assignment'});return date.toISOString();};
 export function validateCampaign(input){
   const name=cleanTitle(input.name),slots=Array.isArray(input.slots)?input.slots:[];
-  if(!name||!slots.length)throw Object.assign(new Error('Assignment name and at least one slot are required.'),{status:400,code:'invalid_assignment'});
+  if(!name||!slots.length)throw Object.assign(new Error('과제 이름과 기사 슬롯 하나 이상이 필요해요.'),{status:400,code:'invalid_assignment'});
   const cleanSlots=slots.map((slot,index)=>{const articleType=String(slot.articleType||'').trim().slice(0,80),displayName=cleanTitle(slot.displayName),quantity=Math.max(1,Math.min(10,Number(slot.quantity)||1));if(!articleType||!displayName)throw Object.assign(new Error(`Slot ${index+1} is incomplete.`),{status:400,code:'invalid_assignment'});return {articleType,displayName,quantity,required:slot.required!==false,dueAt:isoOrNull(slot.dueAt),instructions:String(slot.instructions||'').trim().slice(0,5000)};});
   return {...normalizeLengthRules(input),name,year:input.year?Number(input.year):null,issueLabel:String(input.issueLabel||'').trim().slice(0,100),issueId:String(input.issueId||'').trim().slice(0,100)||null,instructions:String(input.instructions||'').trim().slice(0,10000),startsAt:isoOrNull(input.startsAt),dueAt:isoOrNull(input.dueAt),audienceMode:input.audienceMode==='selected'?'selected':'all',recipientStudentIds:[...new Set((input.recipientStudentIds||[]).map(String))].slice(0,500),slots:cleanSlots};
 }
 export function validateAssignmentDeletion(input){
   if(input?.confirmation!=='삭제'||input?.mode!=='preserve_articles')throw Object.assign(new Error('확인란에 정확히 삭제를 입력해 주세요.'),{status:400,code:'invalid_deletion_confirmation'});
 }
-function ensureAssignmentWritable(instance){if(instance&&instance.campaign_status==='closed')throw Object.assign(new Error('This assignment is closed.'),{status:409,code:'assignment_closed'});}
+function ensureAssignmentWritable(instance){if(instance&&instance.campaign_status==='closed')throw Object.assign(new Error('마감이 끝나 종료된 과제예요.'),{status:409,code:'assignment_closed'});}
 export function assignmentArticleInstanceId(pathname){
   const match=pathname.match(/^\/api\/assignments\/instances\/([^/]+)\/article$/)||pathname.match(/^\/api\/assignment-instances\/([^/]+)\/article$/);
   return match?decodeURIComponent(match[1]):null;
@@ -104,8 +105,8 @@ async function callback(request, env) {
   const url = new URL(request.url), saved = await unseal(cookie(request, STATE_COOKIE) || '', env.SESSION_SECRET);
   if (url.origin !== env.EDITORIAL_ORIGIN) throw Object.assign(new Error('Editorial origin is misconfigured.'), { status: 503, code: 'configuration_error' });
   if (saved && (saved.origin ? saved.origin !== url.origin : env.PRIDEDESK_REQUEST)) throw Object.assign(new Error('OAuth state origin validation failed.'), { status: 400, code: 'oauth_state_invalid' });
-  if (!saved || !Number.isFinite(saved.exp) || saved.exp<=Date.now() || !url.searchParams.get('state') || saved.state !== url.searchParams.get('state')) throw Object.assign(new Error('OAuth state validation failed.'), { status: 400, code: 'oauth_state_invalid' });
-  if (url.searchParams.get('error')) throw Object.assign(new Error('Google sign-in was cancelled or denied.'), { status: 401, code: 'oauth_denied' });
+  if (!saved || !Number.isFinite(saved.exp) || saved.exp<=Date.now() || !url.searchParams.get('state') || saved.state !== url.searchParams.get('state')) throw Object.assign(new Error('로그인 시간이 지났어요. 다시 로그인해 주세요.'), { status: 400, code: 'oauth_state_invalid' });
+  if (url.searchParams.get('error')) throw Object.assign(new Error('Google 로그인이 취소됐어요.'), { status: 401, code: 'oauth_denied' });
   const code = url.searchParams.get('code'); if (!code) throw Object.assign(new Error('OAuth authorization code is missing.'), { status: 400, code: 'oauth_code_missing' });
   const tokens = await exchangeCode(code, env, saved.verifier);
   const identity=await verifyGoogleIdentity(tokens,env.GOOGLE_CLIENT_ID,saved.nonce);
@@ -160,14 +161,14 @@ export function photoForClient(row) {
 
 export async function authorizePhotoViewer(repo, photoId, viewer) {
   const photo = await repo.getPhoto(photoId);
-  if (!photo||photo.is_deleted) throw Object.assign(new Error('Photo not found.'), { status: 404, code: 'photo_not_found' });
+  if (!photo||photo.is_deleted) throw Object.assign(new Error('사진을 찾을 수 없어요.'), { status: 404, code: 'photo_not_found' });
   if (viewer.role === 'admin') return photo;
-  if (viewer.role !== 'student' || photo.student_google_id !== viewer.studentId) throw Object.assign(new Error('Photo not found.'), { status: 404, code: 'photo_not_found' });
+  if (viewer.role !== 'student' || photo.student_google_id !== viewer.studentId) throw Object.assign(new Error('사진을 찾을 수 없어요.'), { status: 404, code: 'photo_not_found' });
   if(standalonePhoto(photo))return photo;
-  if(!photo.article_id)throw Object.assign(new Error('Photo not found.'),{status:404,code:'photo_not_found'});
+  if(!photo.article_id)throw Object.assign(new Error('사진을 찾을 수 없어요.'),{status:404,code:'photo_not_found'});
   const native=await repo.getNativeArticle(photo.article_id);
   if(native?.studentId===viewer.studentId)return photo;
-  throw Object.assign(new Error('Photo not found.'),{status:404,code:'photo_not_found'});
+  throw Object.assign(new Error('사진을 찾을 수 없어요.'),{status:404,code:'photo_not_found'});
 }
 
 function safeInlineFilename(value) {
@@ -237,6 +238,7 @@ async function routeApiWork(request,env,pathname,viewer){
     }
     return response({error:{code:'method_not_allowed',message:'Method not allowed.'}},405,env);
   }
+  if(pathname==='/api/admin/operations'){requireAdmin(viewer);if(request.method==='GET')return ok(await operationsOverview(env.DB,env),env);if(request.method==='PUT')return ok(await setOperationCheck(env.DB,await readSmallJson(request)),env);}
   if(pathname==='/api/admin/dashboard'&&request.method==='GET'){requireAdmin(viewer);return ok(await dashboardSummary(env.DB),env);}
   if(pathname==='/api/admin/article-overview'&&request.method==='GET'){requireAdmin(viewer);const roster=await new Members(env.DB).roster();return ok(await articleStudentOverview(env.DB,roster),env);}
   if(pathname==='/api/admin/photo-students'&&request.method==='GET'){requireAdmin(viewer);return ok(await photoStudentSummary(env.DB),env);}
@@ -265,18 +267,18 @@ async function routeApiWork(request,env,pathname,viewer){
   const lengthReview=pathname.match(/^\/api\/assignments\/([^/]+)\/length-(preview|apply)$/);
   if(lengthReview&&request.method==='POST'){requireAdmin(viewer);return ok(await reviewAssignmentLengths(env.DB,repo,decodeURIComponent(lengthReview[1]),await request.json(),viewer,env.SESSION_SECRET,lengthReview[2]==='apply'),env);}
   const assignmentUpdate=pathname.match(/^\/api\/assignments\/([^/]+)$/);
-  if(assignmentUpdate&&request.method==='PATCH'){requireAdmin(viewer);const current=await repo.getCampaign(assignmentUpdate[1]);if(!current)throw Object.assign(new Error('Assignment not found.'),{status:404,code:'assignment_not_found'});const input=await request.json(),validated=validateCampaign({...current,...input,slots:current.slots});if(!['draft','active','closed'].includes(input.status||current.status))throw Object.assign(new Error('Invalid assignment status.'),{status:400,code:'invalid_assignment'});return ok(await repo.updateCampaign(current.id,{...validated,status:input.status||current.status}),env);}
+  if(assignmentUpdate&&request.method==='PATCH'){requireAdmin(viewer);const current=await repo.getCampaign(assignmentUpdate[1]);if(!current)throw Object.assign(new Error('과제를 찾을 수 없어요.'),{status:404,code:'assignment_not_found'});const input=await request.json(),validated=validateCampaign({...current,...input,slots:current.slots});if(!['draft','active','closed'].includes(input.status||current.status))throw Object.assign(new Error('과제 상태를 확인해 주세요.'),{status:400,code:'invalid_assignment'});return ok(await repo.updateCampaign(current.id,{...validated,status:input.status||current.status}),env);}
   const deletionSummary=pathname.match(/^\/api\/assignments\/([^/]+)\/deletion-summary$/);
   if(deletionSummary&&request.method==='GET'){requireAdmin(viewer);return ok(await repo.assignmentDeletionSummary(decodeURIComponent(deletionSummary[1])),env);}
   if(assignmentUpdate&&request.method==='DELETE'){requireAdmin(viewer);validateAssignmentDeletion(await request.json());return ok(await repo.deleteCampaign(decodeURIComponent(assignmentUpdate[1])),env);}
   const distribute=pathname.match(/^\/api\/assignments\/([^/]+)\/distribute$/);
-  if(distribute&&request.method==='POST'){requireAdmin(viewer);const campaign=await repo.getCampaign(distribute[1]);if(!campaign)throw Object.assign(new Error('Assignment not found.'),{status:404,code:'assignment_not_found'});if(campaign.status==='closed')throw Object.assign(new Error('Closed assignments cannot be distributed.'),{status:409,code:'assignment_closed'});const input=await request.json(),roster=await new Members(env.DB).roster(),selected=new Set((input.studentIds?.length?input.studentIds:campaign.recipientStudentIds||[]).map(String)),students=roster.filter(isNewAssignmentEligible).filter(student=>(input.audienceMode||campaign.audienceMode)==='all'||(selected.has(student.id)||selected.has(memberRecipient(student.memberId))));if((input.audienceMode||campaign.audienceMode)!=='all'){const allowed=new Set(roster.filter(isNewAssignmentEligible).flatMap(s=>[s.id,memberRecipient(s.memberId)]));if([...selected].some(id=>!allowed.has(id)))throw Object.assign(new Error('활동 중인 학생만 신규 배부 대상으로 선택해 주세요.'),{status:400,code:'invalid_assignment_recipients'});}if(!students.length)throw Object.assign(new Error('Select at least one student.'),{status:400,code:'assignment_recipients_required'});return ok(await repo.distributeCampaign(campaign,students),env);}
+  if(distribute&&request.method==='POST'){requireAdmin(viewer);const campaign=await repo.getCampaign(distribute[1]);if(!campaign)throw Object.assign(new Error('과제를 찾을 수 없어요.'),{status:404,code:'assignment_not_found'});if(campaign.status==='closed')throw Object.assign(new Error('종료된 과제는 배부할 수 없어요.'),{status:409,code:'assignment_closed'});const input=await request.json(),roster=await new Members(env.DB).roster(),selected=new Set((input.studentIds?.length?input.studentIds:campaign.recipientStudentIds||[]).map(String)),students=roster.filter(isNewAssignmentEligible).filter(student=>(input.audienceMode||campaign.audienceMode)==='all'||(selected.has(student.id)||selected.has(memberRecipient(student.memberId))));if((input.audienceMode||campaign.audienceMode)!=='all'){const allowed=new Set(roster.filter(isNewAssignmentEligible).flatMap(s=>[s.id,memberRecipient(s.memberId)]));if([...selected].some(id=>!allowed.has(id)))throw Object.assign(new Error('활동 중인 학생만 신규 배부 대상으로 선택해 주세요.'),{status:400,code:'invalid_assignment_recipients'});}if(!students.length)throw Object.assign(new Error('부원을 한 명 이상 골라 주세요.'),{status:400,code:'assignment_recipients_required'});return ok(await repo.distributeCampaign(campaign,students),env);}
   const assignmentInstanceId=assignmentArticleInstanceId(pathname);
-  if(assignmentInstanceId&&request.method==='POST'){requireStudent(viewer);const instance=await repo.getAssignmentInstance(assignmentInstanceId);if(!instance||instance.student_id!==viewer.studentId)throw Object.assign(new Error('Assignment slot not found.'),{status:404,code:'assignment_not_found'});if(instance.article_id)return ok(nativeForViewer(await repo.getNativeArticle(instance.article_id),viewer),env);ensureAssignmentWritable(instance);return ok(nativeForViewer(await repo.createArticleForAssignment(instance,viewer.studentId),viewer),env,201);}
+  if(assignmentInstanceId&&request.method==='POST'){requireStudent(viewer);const instance=await repo.getAssignmentInstance(assignmentInstanceId);if(!instance||instance.student_id!==viewer.studentId)throw Object.assign(new Error('배정된 기사를 찾을 수 없어요.'),{status:404,code:'assignment_not_found'});if(instance.article_id)return ok(nativeForViewer(await repo.getNativeArticle(instance.article_id),viewer),env);ensureAssignmentWritable(instance);return ok(nativeForViewer(await repo.createArticleForAssignment(instance,viewer.studentId),viewer),env,201);}
   if(pathname==='/api/native/articles'&&request.method==='GET'){
     const params=new URL(request.url).searchParams,studentId=viewer.role==='student'?viewer.studentId:null;
     if(['page','limit','cursor','q','author','status','type','campaign','date','picker','stats'].some(key=>params.has(key))){
-      if(params.has('page')&&params.get('page')!=='1')throw Object.assign(new Error('Use the next cursor for pagination.'),{status:400,code:'invalid_article_query'});
+      if(params.has('page')&&params.get('page')!=='1')throw Object.assign(new Error('목록을 새로고침해 주세요.'),{status:400,code:'invalid_article_query'});
       const result=await listArticlePage(repo.db,articleListOptions(params,studentId),studentId);
       return ok({...result,items:result.items.map(x=>nativeForViewer(x,viewer))},env);
     }
@@ -287,19 +289,22 @@ async function routeApiWork(request,env,pathname,viewer){
   if(nativeArticle&&request.method==='DELETE'){
     requireAdmin(viewer);
     const input=await request.json();
-    if(input?.confirmation!=='삭제')throw Object.assign(new Error('Type 삭제 exactly to delete this article.'),{status:400,code:'invalid_confirmation'});
+    if(input?.confirmation!=='삭제')throw Object.assign(new Error('확인란에 ‘삭제’를 정확히 입력해 주세요.'),{status:400,code:'invalid_confirmation'});
     return ok(await repo.deleteNativeArticle(nativeArticle[1]),env);
   }
-  if(nativeArticle&&request.method==='GET'){const found=await repo.getNativeArticle(nativeArticle[1]);if(!found||!canViewNativeArticle(found,viewer))throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});return ok({...nativeForViewer(found,viewer),revisions:await repo.listRevisions(found.id)},env);}
-  if(nativeArticle&&request.method==='PATCH'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeArticle[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('Submitted articles are locked until revision is requested.'),{status:409,code:'article_locked'});const draft=validateNativeDraft(await request.json());if(found.assignmentSlotId)draft.articleType=found.articleType;return ok(nativeForViewer(await repo.saveStudentDraft(found.id,draft),viewer),env);}
+  if(nativeArticle&&request.method==='GET'){const found=await repo.getNativeArticle(nativeArticle[1]);if(!found||!canViewNativeArticle(found,viewer))throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});return ok({...nativeForViewer(found,viewer),revisions:await repo.listRevisions(found.id)},env);}
+  if(nativeArticle&&request.method==='PATCH'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeArticle[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('제출한 기사는 수정 요청이 오기 전까지 고칠 수 없어요.'),{status:409,code:'article_locked'});const draft=validateNativeDraft(await request.json());if(found.assignmentSlotId)draft.articleType=found.articleType;return ok(nativeForViewer(await repo.saveStudentDraft(found.id,draft),viewer),env);}
   const nativeSubmit=pathname.match(/^\/api\/native\/articles\/([^/]+)\/submit$/);
-  if(nativeSubmit&&request.method==='POST'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeSubmit[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('Article is already submitted.'),{status:409,code:'article_locked'});if(!String(found.draftHtml).replace(/<[^>]*>/g,'').trim())throw Object.assign(new Error('Write the article before submitting.'),{status:400,code:'empty_article'});validateSubmissionLength(found);return ok(nativeForViewer(await repo.submitNativeArticle(found,viewer.sub),viewer),env);}
+  if(nativeSubmit&&request.method==='POST'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeSubmit[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('이미 제출한 기사예요.'),{status:409,code:'article_locked'});if(!String(found.draftHtml).replace(/<[^>]*>/g,'').trim())throw Object.assign(new Error('본문을 쓴 뒤에 제출해 주세요.'),{status:400,code:'empty_article'});validateSubmissionLength(found);return ok(nativeForViewer(await repo.submitNativeArticle(found,viewer.sub),viewer),env);}
   const nativeImport=pathname.match(/^\/api\/native\/articles\/([^/]+)\/import$/);
-  if(nativeImport&&request.method==='POST'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeImport[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('Article is locked.'),{status:409,code:'article_locked'});const form=await request.formData(),file=form.get('file');if(!(file instanceof File)||file.size>MAX_DOCX_BYTES)throw Object.assign(new Error('Upload a DOCX or TXT file no larger than 8 MB.'),{status:400,code:'invalid_import'});let text='';if(file.type===DOCX_MIME||/\.docx$/i.test(file.name))text=parseDocx(await file.arrayBuffer()).text;else if(file.type==='text/plain'||/\.txt$/i.test(file.name))text=await file.text();else throw Object.assign(new Error('Only DOCX and TXT files are supported.'),{status:400,code:'invalid_import'});return ok(nativeForViewer(await repo.importStudentDraft(found,textToParagraphs(text),viewer.sub),viewer),env);}
+  if(nativeImport&&request.method==='POST'){requireStudent(viewer);const found=await repo.getNativeArticle(nativeImport[1]);if(!found||found.studentId!==viewer.studentId)throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});ensureAssignmentWritable(found.assignmentInstanceId&&await repo.getAssignmentInstance(found.assignmentInstanceId));if(!editableByStudent(found))throw Object.assign(new Error('지금은 고칠 수 없는 기사예요.'),{status:409,code:'article_locked'});const form=await request.formData(),file=form.get('file');if(!(file instanceof File)||file.size>MAX_DOCX_BYTES)throw Object.assign(new Error('8MB 이하의 DOCX나 TXT 파일만 가져올 수 있어요.'),{status:400,code:'invalid_import'});let text='';if(file.type===DOCX_MIME||/\.docx$/i.test(file.name))text=parseDocx(await file.arrayBuffer()).text;else if(file.type==='text/plain'||/\.txt$/i.test(file.name))text=await file.text();else throw Object.assign(new Error('DOCX와 TXT 파일만 가져올 수 있어요.'),{status:400,code:'invalid_import'});return ok(nativeForViewer(await repo.importStudentDraft(found,textToParagraphs(text),viewer.sub),viewer),env);}
   const nativeEditor=pathname.match(/^\/api\/native\/articles\/([^/]+)\/editor$/);
-  if(nativeEditor&&request.method==='PATCH'){requireAdmin(viewer);const found=await repo.getNativeArticle(nativeEditor[1]);if(!found)throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});const input=await request.json();return ok(nativeForViewer(await repo.saveEditorDraft(found,{titleKo:cleanTitle(input.titleKo),titleEn:cleanTitle(input.titleEn),contentHtml:sanitizeHtml(input.contentHtml||'').slice(0,300000),studentFeedback:String(input.studentFeedback||'').slice(0,10000),internalNote:String(input.internalNote||'').slice(0,10000),checkpoint:Boolean(input.checkpoint)},viewer.sub),viewer),env);}
+  if(nativeEditor&&request.method==='PATCH'){requireAdmin(viewer);const found=await repo.getNativeArticle(nativeEditor[1]);if(!found)throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});const input=await request.json();
+    // The admin account is shared: never let one editor silently overwrite another.
+    if(input.baseUpdatedAt&&input.baseUpdatedAt!==found.updatedAt&&!editableByStudent(found))throw Object.assign(new Error('다른 사람이 이 기사를 먼저 고쳤어요. 최신 내용을 불러오거나 내 내용으로 저장할지 골라 주세요.'),{status:409,code:'editor_conflict'});
+    return ok(nativeForViewer(await repo.saveEditorDraft(found,{titleKo:cleanTitle(input.titleKo),titleEn:cleanTitle(input.titleEn),contentHtml:sanitizeHtml(input.contentHtml||'').slice(0,300000),studentFeedback:String(input.studentFeedback||'').slice(0,10000),internalNote:String(input.internalNote||'').slice(0,10000),checkpoint:Boolean(input.checkpoint)},viewer.sub),viewer),env);}
   const nativeStatus=pathname.match(/^\/api\/native\/articles\/([^/]+)\/status$/);
-  if(nativeStatus&&request.method==='PATCH'){requireAdmin(viewer);const found=await repo.getNativeArticle(nativeStatus[1]),input=await request.json();if(!found)throw Object.assign(new Error('Article not found.'),{status:404,code:'article_not_found'});if(!nativeStatuses.has(input.status)||input.status==='draft')throw Object.assign(new Error('Invalid article status.'),{status:400,code:'invalid_status'});return ok(nativeForViewer(await repo.setNativeStatus(found,input.status,viewer.sub),viewer),env);}
+  if(nativeStatus&&request.method==='PATCH'){requireAdmin(viewer);const found=await repo.getNativeArticle(nativeStatus[1]),input=await request.json();if(!found)throw Object.assign(new Error('기사를 찾을 수 없어요.'),{status:404,code:'article_not_found'});if(!nativeStatuses.has(input.status)||input.status==='draft')throw Object.assign(new Error('기사 상태를 확인해 주세요.'),{status:400,code:'invalid_status'});return ok(nativeForViewer(await repo.setNativeStatus(found,input.status,viewer.sub),viewer),env);}
   if(pathname==='/api/photos'&&request.method==='GET')return ok((await repo.listPhotos(viewer.role==='student'?viewer.studentId:null)).map(photoForClient),env);
   if(pathname==='/api/photos/trash'&&request.method==='GET'){requireAdmin(viewer);return ok((await repo.listPhotoTrash()).map(photoForClient),env);}
   const photoRestore=pathname.match(/^\/api\/photos\/([^/]+)\/restore$/);
@@ -311,7 +316,7 @@ async function routeApiWork(request,env,pathname,viewer){
   if(pathname==='/api/photos/upload-diagnostics'&&request.method==='POST'){requireStudent(viewer);return response({error:{code:'diagnostic_retired',message:'Temporary photo diagnostics have been retired.'}},410,env);}
   if(pathname==='/api/photos/folder-status'&&request.method==='GET'){requireAdmin(viewer);const folder=await driveFolderPreflight(env.DRIVE_UPLOAD_FOLDER_ID,viewer.accessToken);return ok({accessible:true,canAddChildren:folder.canAddChildren,storage:folder.driveId?'shared_drive':'my_drive'},env);}
   const photoStatus=pathname.match(/^\/api\/photos\/([^/]+)\/status$/);
-  if(photoStatus&&request.method==='PATCH'){requireAdmin(viewer);const input=await request.json();if(!['unreviewed','approved','hold','rejected'].includes(input.status))throw Object.assign(new Error('Invalid photo status.'),{status:400,code:'invalid_status'});return ok(await repo.updatePhotoStatus(photoStatus[1],input.status),env);}
+  if(photoStatus&&request.method==='PATCH'){requireAdmin(viewer);const input=await request.json();if(!['unreviewed','approved','hold','rejected'].includes(input.status))throw Object.assign(new Error('사진 상태를 확인해 주세요.'),{status:400,code:'invalid_status'});return ok(await repo.updatePhotoStatus(photoStatus[1],input.status),env);}
   const thumbnail=pathname.match(/^\/api\/photos\/([^/]+)\/thumbnail$/);
   if(thumbnail&&request.method==='GET'){const photo=await authorizePhotoViewer(repo,thumbnail[1],viewer);return photoContentResponse(photo,viewer.accessToken,driveThumbnail);}
   const photoContent=pathname.match(/^\/api\/photos\/([^/]+)\/content$/);

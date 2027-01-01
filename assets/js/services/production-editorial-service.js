@@ -69,12 +69,12 @@ export class ProductionEditorialService {
     return state.promise;
   }
   normalizeArticle(x){const summary=Object.hasOwn(x,'draftHtml')?draftSummary(x.draftHtml):{};return {...x,...summary,title:x.titleKo||x.titleEn||x.attachments?.find(a=>a.title)?.title||'제목 없는 기사',articleTypeId:x.articleType||x.articleTypeId,originalContent:x.draftHtml||x.originalContent||'',editedContent:x.editorDraftHtml||x.edit?.edited_html||'',editorNote:x.studentFeedback||x.edit?.editor_note||'',status:x.status||x.edit?.status||'draft',native:Boolean(x.native)};}
-  async getArticleDetail(id){
+  async getArticleDetail(id,{fresh=false}={}){
     let row=this.state.articles.find(x=>x.id===id);const inserted=!row;if(!row){row={id,native:true};this.state.articles.push(row);}
-    if(row.detailLoaded)return structuredClone(row);
+    if(row.detailLoaded&&!fresh)return structuredClone(row);
     if(!this.detailRequests.has(id))this.detailRequests.set(id,this.request(`/api/native/articles/${encodeURIComponent(id)}`).then(detail=>{Object.assign(row,this.normalizeArticle({...detail,native:true}),{detailLoaded:true});return row;}).catch(error=>{if(inserted)this.state.articles=this.state.articles.filter(x=>x!==row);throw error;}).finally(()=>this.detailRequests.delete(id)));return structuredClone(await this.detailRequests.get(id));
   }
-  async refreshArticleDetail(id){const row=this.state.articles.find(x=>x.id===id);if(!row)throw new Error('Article not found.');const detail=await this.request(`/api/native/articles/${encodeURIComponent(id)}`);Object.assign(row,this.normalizeArticle({...detail,native:true}),{detailLoaded:true});return structuredClone(row);}
+  async refreshArticleDetail(id){const row=this.state.articles.find(x=>x.id===id);if(!row)throw new Error('기사를 찾을 수 없어요.');const detail=await this.request(`/api/native/articles/${encodeURIComponent(id)}`);Object.assign(row,this.normalizeArticle({...detail,native:true}),{detailLoaded:true});return structuredClone(row);}
   getState(){return structuredClone(this.state);}
   getActiveIssue(){return structuredClone(this.state.issues.find(x=>x.status==='active')||null);}
   listCampaigns(){return structuredClone(this.state.campaigns);}

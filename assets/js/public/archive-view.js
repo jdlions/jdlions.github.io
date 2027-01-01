@@ -15,7 +15,6 @@ export function coverHtml(issue, { latest = false, size = '' } = {}) {
       <span class="cv-rule"></span>
       <span class="cv-no">${esc(issue.number)}</span>
       <span class="cv-meta">${esc(issue.year)} · ${esc(String(issue.season).toUpperCase())}</span>
-      <span class="cv-shine"></span>
     </div>`;
 }
 

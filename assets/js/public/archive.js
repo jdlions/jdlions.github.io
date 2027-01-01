@@ -8,10 +8,7 @@ const endpoint = 'https://lions-pride-editorial-api.editor-936.workers.dev/api/p
 const list = document.querySelector('#archive-list');
 
 function setText(selector, value) {
-  document.querySelectorAll(selector).forEach(node => {
-    if (node.dataset.count !== undefined) node.dataset.count = String(value);
-    node.textContent = value;
-  });
+  document.querySelectorAll(selector).forEach(node => { node.textContent = value; });
 }
 
 function render(issues) {

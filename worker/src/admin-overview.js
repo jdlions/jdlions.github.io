@@ -44,7 +44,7 @@ export async function photoStudentSummary(db){
     GROUP BY x.student_id,x.article_type,x.campaign_id ORDER BY studentName,x.student_id,x.article_type`);
 }
 export async function studentPhotos(db,studentId){
-  if(!studentId||studentId.length>200)throw Object.assign(new Error('Invalid student.'),{status:400,code:'invalid_student'});
+  if(!studentId||studentId.length>200)throw Object.assign(new Error('부원 정보를 확인해 주세요.'),{status:400,code:'invalid_student'});
   return rows(db,`SELECT p.*,${TAGS_COLUMN},COALESCE(a.article_type,CASE WHEN p.issue_id IN ('student-photo:school','student-photo:feature','student-photo:tagged') THEN substr(p.issue_id,15) END) articleType,c.name campaignName FROM photos p LEFT JOIN articles a ON a.id=p.article_id
     LEFT JOIN assignment_slot_instances i ON i.article_id=a.id LEFT JOIN assignment_campaigns c ON c.id=i.campaign_id
     WHERE p.is_deleted=0 AND p.student_google_id=? AND (a.id IS NOT NULL OR p.issue_id IN ('student-photo:school','student-photo:feature','student-photo:tagged')) ORDER BY p.created_at DESC,p.id DESC`,[studentId]);

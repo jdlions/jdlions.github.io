@@ -123,5 +123,5 @@ test('archive card opens the Drive viewer in a popup and closes back to the page
   await expect(popup.locator('iframe')).toHaveAttribute('src', `https://drive.google.com/file/d/${id}/preview`);
   await expect(page).toHaveURL(/#issue-32$/); expect(context.pages()).toHaveLength(1);
   await popup.getByRole('button', { name: '닫기' }).click();
-  await expect(popup).toBeHidden(); await expect(page).not.toHaveURL(/#issue/); await expect(card.locator('.cover')).toBeVisible();
+  await expect(popup).toBeHidden(); await expect(page).not.toHaveURL(/#issue/); await expect(card.locator('.cover')).toBeVisible(); await expect(page.locator('.pw-cover')).toHaveCount(0);
 });
