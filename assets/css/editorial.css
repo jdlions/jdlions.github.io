@@ -518,3 +518,25 @@ button.board-card:hover{border-color:rgba(201,168,76,.5);transform:translateY(-1
 .member-filters input,.member-filters select{min-height:40px;margin-top:4px}
 .member-extras{display:grid;gap:10px;margin-top:22px}.member-extras>.muted{margin:0}
 @media (max-width:900px){.member-filters{grid-template-columns:1fr 1fr}.member-filters .field:first-child{grid-column:1/-1}}
+/* Draft safety, handover, export */
+.session-ended,.draft-restore{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:#2b2410;border:1px solid var(--gold);color:var(--white)}
+.session-ended{position:fixed;z-index:200;left:50%;bottom:24px;translate:-50% 0;width:min(620px,calc(100% - 32px));box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.draft-restore{margin:0 0 14px}.draft-restore.is-conflict{background:#341a18;border-color:#ff9d8a}
+.session-ended>div,.draft-restore>div{flex:1 1 260px;min-width:0}.session-ended p,.draft-restore p{margin:2px 0 0;font-size:.9rem;color:var(--light)}
+.session-ended button,.draft-restore button{min-height:44px}
+.board-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.export-scopes{display:grid;gap:8px;margin:16px 0}.export-scopes label{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.export-scopes label:has(:checked){border-color:var(--gold);background:rgba(201,168,76,.1)}.export-scopes label:has(:disabled){opacity:.5;cursor:default}.export-scopes input{margin-top:5px;accent-color:var(--gold)}.export-scopes small{display:block;color:var(--muted)}
+.graduate-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.graduate-row>div{flex:1 1 240px;min-width:0}.graduate-row small{display:block;color:var(--muted)}
+.ny-body h3{margin:4px 0;font-size:1.08rem;font-weight:750}.ny-actions .button{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);color:var(--white);text-decoration:none}.ny-actions .button:hover{background:rgba(255,255,255,.07)}
+.ny-step.is-done{opacity:1}.ny-step.is-done .ny-body p{display:none}
+.health{padding:20px 22px;margin-bottom:34px}.health h2{margin:0 0 8px;font-size:1.15rem}.health ul{margin:0;padding:0;list-style:none}
+.health li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.health li:first-child{border-top:0}.health li>div{flex:1;min-width:0}.health li small{display:block;color:var(--muted);font-size:.88rem;line-height:1.5}
+.health-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#8fdcab}.health .is-warn .health-dot{background:#ff9d8a}.health .is-info .health-dot{background:#9cc6ff}
+.handover-group{margin:0 0 34px}.handover-group>h2{margin:0 0 4px;font-size:1.3rem}.handover-group>p{margin:0 0 14px;color:var(--muted)}
+/* Three review panes must fit beside the sidebar on a laptop. */
+@media(min-width:1051px) and (max-width:1420px){.review-panes{grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) 272px}}
+.review-panes aside button{white-space:normal;word-break:keep-all;text-align:left}.review-panes aside [data-apply]{text-align:center}
+.draft-restore.is-conflict{position:fixed;z-index:200;left:50%;bottom:24px;translate:-50% 0;width:min(760px,calc(100% - 32px));margin:0;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog.export-dialog{width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--white);overflow:auto}
+dialog.export-dialog::backdrop{background:rgba(5,8,20,.7)}
+.export-dialog h2{margin:0 0 6px}.export-dialog .actions{display:flex;gap:10px;margin-top:18px}

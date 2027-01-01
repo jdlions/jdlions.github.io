@@ -20,7 +20,7 @@ async function googleFetch(path, accessToken, init = {}) {
 export async function exchangeCode(code, env, verifier) {
   const body = new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: env.OAUTH_REDIRECT_URI, grant_type: 'authorization_code', code_verifier: verifier });
   const response = await fetchGoogle('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-  if (!response.ok) throw Object.assign(new Error('Google OAuth token exchange failed.'), { status: 401, code: 'oauth_exchange_failed' });
+  if (!response.ok) throw Object.assign(new Error('Google 로그인에 실패했어요. 다시 시도해 주세요.'), { status: 401, code: 'oauth_exchange_failed' });
   return response.json();
 }
 
@@ -28,9 +28,9 @@ export async function downloadDriveFile(fileId, token, maxBytes) {
   const response = await fetchGoogle(`${GOOGLE_API}/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
   if (!response.ok) throw Object.assign(new Error(`Google Drive download failed (${response.status}).`), { status: googleErrorStatus(response.status), code: 'drive_download_error' });
   const declaredSize = Number(response.headers.get('content-length') || 0);
-  if (declaredSize > maxBytes) throw Object.assign(new Error('Drive file exceeds the supported size limit.'), { status: 413, code: 'docx_oversize' });
+  if (declaredSize > maxBytes) throw Object.assign(new Error('파일이 너무 커요.'), { status: 413, code: 'docx_oversize' });
   const data = await response.arrayBuffer();
-  if (data.byteLength > maxBytes) throw Object.assign(new Error('Drive file exceeds the supported size limit.'), { status: 413, code: 'docx_oversize' });
+  if (data.byteLength > maxBytes) throw Object.assign(new Error('파일이 너무 커요.'), { status: 413, code: 'docx_oversize' });
   return data;
 }
 
@@ -65,7 +65,7 @@ export async function streamDriveImage(fileId, token) {
   const contentType = String(response.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
   if (!DRIVE_IMAGE_TYPES.has(contentType)) {
     try { await response.body?.cancel(); } catch (error) { if(error.code==='google_timeout')throw error; }
-    throw Object.assign(new Error('Drive returned an unsupported image type.'), { status: 415, code: 'photo_content_type_blocked' });
+    throw Object.assign(new Error('지원하지 않는 이미지 형식이에요.'), { status: 415, code: 'photo_content_type_blocked' });
   }
   return { body: response.body, contentType, contentLength: response.headers.get('content-length') };
 }
@@ -90,27 +90,27 @@ async function safeDriveError(response) {
 
 function driveAppError(kind, upstreamStatus, reason = '') {
   const quota = upstreamStatus === 429 || ['dailyLimitExceeded', 'rateLimitExceeded', 'sharingRateLimitExceeded', 'storageQuotaExceeded', 'teamDriveFileLimitExceeded', 'userRateLimitExceeded'].includes(reason);
-  if (quota) return Object.assign(new Error('Google Drive quota or rate limit was exceeded.'), { status: 429, code: 'drive_quota_exceeded', upstreamStatus, reason });
-  if (kind === 'folder' && upstreamStatus === 404) return Object.assign(new Error('Drive upload folder is not accessible.'), { status: 403, code: 'drive_folder_not_accessible', upstreamStatus, reason });
-  if (upstreamStatus === 401 || upstreamStatus === 403) return Object.assign(new Error('The current account cannot add files to the Drive upload folder.'), { status: 403, code: 'drive_permission_denied', upstreamStatus, reason });
-  return Object.assign(new Error('Google Drive upload failed.'), { status: 502, code: 'drive_upload_failed', upstreamStatus, reason });
+  if (quota) return Object.assign(new Error('Google Drive 사용 한도를 넘었어요. 잠시 뒤 다시 시도해 주세요.'), { status: 429, code: 'drive_quota_exceeded', upstreamStatus, reason });
+  if (kind === 'folder' && upstreamStatus === 404) return Object.assign(new Error('사진 폴더에 접근할 수 없어요. 운영진에게 폴더 권한을 요청해 주세요.'), { status: 403, code: 'drive_folder_not_accessible', upstreamStatus, reason });
+  if (upstreamStatus === 401 || upstreamStatus === 403) return Object.assign(new Error('이 계정은 사진 폴더에 파일을 올릴 권한이 없어요. 운영진에게 폴더 권한을 요청해 주세요.'), { status: 403, code: 'drive_permission_denied', upstreamStatus, reason });
+  return Object.assign(new Error('Google Drive에 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.'), { status: 502, code: 'drive_upload_failed', upstreamStatus, reason });
 }
 
 export async function driveFolderPreflight(folderId, token) {
-  if (!folderId) throw Object.assign(new Error('Drive upload folder is not configured.'), { status: 503, code: 'drive_folder_unconfigured' });
+  if (!folderId) throw Object.assign(new Error('사진 폴더가 설정되지 않았어요. 운영진에게 알려 주세요.'), { status: 503, code: 'drive_folder_unconfigured' });
   const query = new URLSearchParams({ fields: 'id,name,mimeType,driveId,capabilities', supportsAllDrives: 'true' });
   const response = await fetchGoogle(`${GOOGLE_API}/drive/v3/files/${encodeURIComponent(folderId)}?${query}`, { headers: { Authorization: `Bearer ${token}` } });
   if (!response.ok) { const safe = await safeDriveError(response); throw driveAppError('folder', safe.upstreamStatus, safe.reason); }
   const folder = await response.json();
   if (folder.mimeType !== DRIVE_FOLDER_MIME_TYPE) throw Object.assign(new Error('Configured Drive target is not a folder.'), { status: 503, code: 'drive_folder_not_accessible' });
-  if (folder.capabilities?.canAddChildren !== true) throw Object.assign(new Error('The current account cannot add files to the Drive upload folder.'), { status: 403, code: 'drive_permission_denied', upstreamStatus:200, reason:'cannotAddChildren' });
+  if (folder.capabilities?.canAddChildren !== true) throw Object.assign(new Error('이 계정은 사진 폴더에 파일을 올릴 권한이 없어요. 운영진에게 폴더 권한을 요청해 주세요.'), { status: 403, code: 'drive_permission_denied', upstreamStatus:200, reason:'cannotAddChildren' });
   return { id: folder.id, name: folder.name, mimeType: folder.mimeType, driveId: folder.driveId || null, canAddChildren: true };
 }
 
 export async function uploadToDrive(file, folderId, token) {
   // drive.file can create a child even when files.get cannot read its existing
   // parent. Let files.create enforce the user's permission on the fixed target.
-  if (!folderId) throw Object.assign(new Error('Drive upload folder is not configured.'), { status: 503, code: 'drive_folder_unconfigured' });
+  if (!folderId) throw Object.assign(new Error('사진 폴더가 설정되지 않았어요. 운영진에게 알려 주세요.'), { status: 503, code: 'drive_folder_unconfigured' });
   const boundary = `lp-${crypto.randomUUID()}`;
   const metadata = JSON.stringify({ name: file.name, parents: [folderId] });
   const body = new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`, file, `\r\n--${boundary}--`]);

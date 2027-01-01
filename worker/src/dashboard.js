@@ -4,7 +4,7 @@ const DAY=86400000;
 export async function dashboardSummary(db,now=Date.now()){
  const at=new Date(now).toISOString(),seven=new Date(now-7*DAY).toISOString(),three=new Date(now-3*DAY).toISOString(),month=new Date(now-30*DAY).toISOString(),soon=new Date(now+3*DAY).toISOString();
  const jobs={
- articles:()=>db.prepare("SELECT count(*) total,coalesce(sum(status='submitted'),0) reviewPending FROM articles").first(),
+ articles:()=>db.prepare("SELECT count(*) total,coalesce(sum(status='submitted'),0) reviewPending,coalesce(sum(status='reviewing'),0) reviewing FROM articles").first(),
  assignment:async()=>{
   const result=await rows(db,`WITH work AS (${assignmentWorkSql}),latest AS (
    SELECT id,name,year,issue_label issueLabel FROM assignment_campaigns WHERE status='active' AND (starts_at IS NULL OR julianday(starts_at)<=julianday(?)) ORDER BY coalesce(starts_at,created_at) DESC,created_at DESC,id DESC LIMIT 1)

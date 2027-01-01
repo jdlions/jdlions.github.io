@@ -13,5 +13,10 @@
     "mode": "additive",
     "sha256": "4f93c93d88b2f0ae2974f9e24018ec84ea36baffa94fa91cb23cfb06b3533990",
     "reason": "Notices: two new empty tables (notices, notice_reads). No existing rows are updated or deleted."
+  },
+  "0017_operation_checks.sql": {
+    "mode": "additive",
+    "sha256": "5a6073a9749a841e0ab3d501ef3ad34522fccf8dfcb60f28a599ff38e9ecc74d",
+    "reason": "Handover and new-year checklists: one new empty table. No existing rows are updated or deleted."
   }
 }

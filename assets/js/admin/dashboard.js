@@ -21,6 +21,8 @@ export function createDashboard(navigate){
  const eventTitle=r=>({article:'기사 제출',photo:'사진 제출',version:'편집 파일 업로드',checkout:'편집 시작',lock:outcomes[r.outcome]||'잠금 변경',error:outcomes[r.outcome]||'제출 오류'}[r.kind]||'기록');
  const todos=[];
  if(d.articles?.reviewPending)todos.push({tone:'gold',icon:'doc',title:`검토 대기 기사 ${number(d.articles.reviewPending)}건`,sub:'제출된 순서대로 검토하고 승인·수정 요청을 보내 주세요',route:{view:'articles',status:'submitted'},action:'검토하러 가기'});
+ if(d.articles?.reviewing)todos.push({tone:'blue',icon:'doc',title:`확인 중인 기사 ${number(d.articles.reviewing)}건`,sub:'열어 봤지만 아직 승인이나 수정 요청을 보내지 않았어요',route:{view:'board'},action:'마무리하기'});
+ {const [,m]=new Date(new Date(d.serverNow||Date.now()).getTime()+9*3600000).toISOString().split('-');if(m==='02'||m==='03')todos.push({tone:'',icon:'user',title:'새 학년 준비',sub:'졸업생 정리, 가입 코드 변경, 신입 부원 초대를 순서대로 안내해요',route:{view:'new-year'},action:'마법사 열기'});}
  for(const r of (d.deadlines||[]).slice(0,3))todos.push({tone:r.overdue?'red':'gold',icon:'clock',title:`${r.slotName} 미제출 ${number(r.missing)}건`,sub:`${r.campaignName} · ${r.overdue?'마감 지남':'마감 임박'} ${time(r.dueAt)}`,route:{view:'assignments',campaign:r.campaignId,type:r.articleType,status:'missing'},action:'명단 보기',remind:{title:`${r.campaignName} · ${r.slotName} 마감 ${r.overdue?'지남':'임박'}`,due:r.dueAt}});
  if(activity?.errorStudents30d)todos.push({tone:'red',icon:'alert',title:`제출 오류를 겪은 학생 ${number(activity.errorStudents30d)}명`,sub:'최근 30일 · 원인을 확인하고 도와주세요',route:{view:'student-activity',error:'any'},action:'확인'});
  if(activity?.inactive7d)todos.push({tone:'',icon:'user',title:`7일 이상 접속하지 않은 부원 ${number(activity.inactive7d)}명`,sub:'공지를 못 봤을 수 있어요',route:{view:'student-activity',days:'7'},action:'명단 보기'});

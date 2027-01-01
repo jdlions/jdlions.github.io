@@ -9,8 +9,8 @@ export async function api(path, init = {}) {
   try {
     const response=await fetchWithTimeout(editorialConfig.apiBaseUrl+path,{...init,headers,credentials:'include'},apiTimeout(path),()=>new ApiError(['GET','HEAD'].includes(method)?'요청 시간이 초과되었습니다. 다시 시도해 주세요.':'응답 시간이 초과되었습니다. 저장 여부를 확인한 뒤 다시 시도해 주세요.','request_timeout',504));
     let data=null;try{if(response.status!==204)data=await response.json();}catch(error){if(error instanceof ApiError||init.signal?.aborted)throw error;}
-    if(!response.ok)throw new ApiError(data?.error?.message||'Editorial request failed.',data?.error?.code||'request_failed',response.status);
+    if(!response.ok)throw new ApiError(data?.error?.message||'요청을 처리하지 못했어요. 다시 시도해 주세요.',data?.error?.code||'request_failed',response.status);
     if(response.status!==204&&data===null)throw new ApiError('응답을 읽지 못했습니다. 다시 시도해 주세요.','invalid_response',502);
     return data;
-  }catch(error){if(error instanceof ApiError)throw error;if(init.signal?.aborted)throw error;throw new ApiError('Editorial service is unavailable. Please try again.','network_error',0);}
+  }catch(error){if(error instanceof ApiError)throw error;if(init.signal?.aborted)throw error;throw new ApiError('서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.','network_error',0);}
 }

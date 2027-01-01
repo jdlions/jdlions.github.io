@@ -29,8 +29,8 @@ test('migration is additive and preserves immutable revisions plus native photo 
 
 test('native UI includes autosave, submit lock, editor copy, feedback and revision history',async()=>{
   const [student,admin]=await Promise.all([readFile(new URL('../../assets/js/student/student-app.js',import.meta.url),'utf8'),readFile(new URL('../../assets/js/admin/admin-app.js',import.meta.url),'utf8')]);
-  assert.match(student,/queueSave/);assert.match(student,/선생님께 제출/);assert.match(student,/article_locked|수정 요청/);assert.match(student,/선생님 편집본/);assert.match(student,/변경 이력/);assert.match(student,/\.docx,\.txt/);
-  assert.match(admin,/기사 검토 큐/);assert.match(admin,/학생 원본 · 변경 불가/);assert.match(admin,/교사용 내부 메모/);assert.match(admin,/revision_requested/);
+  assert.match(student,/queueSave/);assert.match(student,/제출하기/);assert.match(student,/article_locked|수정 요청/);assert.match(student,/편집본/);assert.match(student,/변경 이력/);assert.match(student,/\.docx,\.txt/);
+  assert.match(admin,/기사 검토 큐/);assert.match(admin,/학생 원본 · 변경 불가/);assert.match(admin,/운영진 내부 메모/);assert.match(admin,/revision_requested/);
 });
 
 test('every user-visible admin dropdown uses the accessible shared custom select',async()=>{
