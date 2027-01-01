@@ -42,3 +42,11 @@ export function mergeArchive(legacy, published) {
   }
   return [...additions.sort((a, b) => b.number - a.number), ...legacy];
 }
+
+// An issue is named after the year its season began: a winter issue made in
+// December 2026 and handed out in February 2027 is "2026 Winter".
+export function currentEdition(now = new Date()) {
+  const kst = new Date(now.getTime() + 9 * 3600000), year = kst.getUTCFullYear(), month = kst.getUTCMonth() + 1;
+  if (month <= 3) return { year: year - 1, season: 'Winter' };
+  return { year, season: month <= 9 ? 'Summer' : 'Winter' };
+}
